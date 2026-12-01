@@ -105,7 +105,7 @@ export const clientAccounts = pgTable(
     clientId: uuid("client_id")
       .notNull()
       .references(() => clients.id, {
-        onDelete: "cascade",
+        onDelete: "restrict",
       }),
 
     bankName: text("bank_name").notNull(),
@@ -354,6 +354,9 @@ export const transactions = pgTable(
     createdAt: createdAt(),
   },
   (t) => [
+    uniqueIndex("transactions_one_disbursement_per_loan")
+      .on(t.loanId)
+      .where(sql`${t.type} = 'Disbursement'`),
     index("transactions_loan_id_idx").on(t.loanId),
 
     index("transactions_date_idx").on(t.transactionDate),

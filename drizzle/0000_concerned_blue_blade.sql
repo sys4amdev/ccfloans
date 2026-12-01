@@ -134,7 +134,7 @@ CREATE TABLE "transactions" (
 );
 --> statement-breakpoint
 ALTER TABLE "transactions" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
-ALTER TABLE "client_accounts" ADD CONSTRAINT "client_accounts_client_id_clients_id_fk" FOREIGN KEY ("client_id") REFERENCES "public"."clients"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "client_accounts" ADD CONSTRAINT "client_accounts_client_id_clients_id_fk" FOREIGN KEY ("client_id") REFERENCES "public"."clients"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "documents" ADD CONSTRAINT "documents_client_id_clients_id_fk" FOREIGN KEY ("client_id") REFERENCES "public"."clients"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "documents" ADD CONSTRAINT "documents_loan_id_loans_id_fk" FOREIGN KEY ("loan_id") REFERENCES "public"."loans"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "documents" ADD CONSTRAINT "documents_transaction_id_transactions_id_fk" FOREIGN KEY ("transaction_id") REFERENCES "public"."transactions"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
@@ -160,6 +160,7 @@ CREATE INDEX "loans_client_id_idx" ON "loans" USING btree ("client_id");--> stat
 CREATE INDEX "loans_status_idx" ON "loans" USING btree ("status");--> statement-breakpoint
 CREATE INDEX "loans_due_at_idx" ON "loans" USING btree ("due_at");--> statement-breakpoint
 CREATE UNIQUE INDEX "loans_previous_loan_id_unique" ON "loans" USING btree ("previous_loan_id") WHERE "loans"."previous_loan_id" IS NOT NULL;--> statement-breakpoint
+CREATE UNIQUE INDEX "transactions_one_disbursement_per_loan" ON "transactions" USING btree ("loan_id") WHERE "transactions"."type" = 'Disbursement';--> statement-breakpoint
 CREATE INDEX "transactions_loan_id_idx" ON "transactions" USING btree ("loan_id");--> statement-breakpoint
 CREATE INDEX "transactions_date_idx" ON "transactions" USING btree ("transaction_date");--> statement-breakpoint
 CREATE INDEX "transactions_client_account_idx" ON "transactions" USING btree ("client_account_id");--> statement-breakpoint

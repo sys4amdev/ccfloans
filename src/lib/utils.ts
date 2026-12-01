@@ -30,3 +30,11 @@ export function formatDate(d: string | Date): string {
     timeZone: isDateOnly ? "UTC" : "Pacific/Port_Moresby",
   });
 }
+
+export function formatDateTime(d: Date): string {
+  return d.toLocaleString("en-GB", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Pacific/Port_Moresby",
+  });
+}

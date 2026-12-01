@@ -1,5 +1,5 @@
 {
-  "id": "9463ee7a-c95f-4a81-93ab-7b333e945970",
+  "id": "3fb675c8-1044-486d-ba6e-2b5ab902842e",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -361,7 +361,7 @@
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
+          "onDelete": "restrict",
           "onUpdate": "no action"
         }
       },
@@ -1023,6 +1023,22 @@
         }
       },
       "indexes": {
+        "transactions_one_disbursement_per_loan": {
+          "name": "transactions_one_disbursement_per_loan",
+          "columns": [
+            {
+              "expression": "loan_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"transactions\".\"type\" = 'Disbursement'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "transactions_loan_id_idx": {
           "name": "transactions_loan_id_idx",
           "columns": [

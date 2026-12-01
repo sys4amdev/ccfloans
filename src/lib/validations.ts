@@ -1,6 +1,7 @@
 // src/lib/validations.ts
 
 import { z } from "zod";
+import { isValidDate } from "@/lib/calculations";
 
 export const PNG_PHONE = /^(?:\+?675|00675)?\d{7,8}$/;
 export const AMOUNT = /^\d{1,6}(\.\d{1,2})?$/; // up to 999,999.99, no commas
@@ -76,6 +77,91 @@ export const clientEditSchema = clientSchema.extend({
       (v) => v === "" || ACCOUNT_NUMBER.test(v),
       "Enter the account number (digits only)",
     ),
+});
+
+const validDate = z.string().refine(isValidDate, "Enter a valid date");
+
+export const loanSchema = z.object({
+  clientId: z.uuid({ error: "Select a client" }),
+  principalAmount: z
+    .string()
+    .trim()
+    .regex(AMOUNT, "Enter an amount in kina, e.g. 1000 or 1000.50")
+    .refine((v) => /[1-9]/.test(v), "Amount must be more than zero"),
+  interestRate: z
+    .string()
+    .trim()
+    .regex(/^\d{1,3}(\.\d{1,2})?$/, "Enter a rate like 35 or 12.5")
+    .refine((v) => Number(v) <= 100, "Rate cannot be more than 100%"),
+  durationDays: z
+    .string()
+    .trim()
+    .regex(/^\d{1,3}$/, "Enter a whole number of days")
+    .refine(
+      (v) => Number(v) >= 1 && Number(v) <= 365,
+      "Duration must be 1 to 365 days",
+    ),
+  issuedAt: validDate,
+});
+
+export const approvalMethods = [
+  "Signed agreement",
+  "In person",
+  "Phone call",
+  "Message (SMS / WhatsApp)",
+  "Email",
+  "Other",
+] as const;
+
+export const approveSchema = z.object({
+  approvalMethod: z.enum(approvalMethods, {
+    error: "Select how the client agreed",
+  }),
+  note: z.string().trim().max(500, "Please keep this under 500 characters"),
+  confirmed: z.boolean().refine((v) => v === true, "Tick the box to confirm"),
+});
+
+const optionalId = z
+  .string()
+  .refine(
+    (v) => v === "" || v === "none" || z.uuid().safeParse(v).success,
+    "Invalid selection",
+  );
+
+export const disbursementSchema = z
+  .object({
+    paymentMethod: z.enum(["Cash", "Bank Transfer"], {
+      error: "Select a payment method",
+    }),
+    businessBankAccountId: optionalId,
+    clientAccountId: optionalId,
+    referenceNumber: z
+      .string()
+      .trim()
+      .max(100, "Please keep this under 100 characters"),
+    transactionDate: validDate,
+    notes: z.string().trim().max(500, "Please keep this under 500 characters"),
+    confirmed: z.boolean().refine((v) => v === true, "Tick the box to confirm"),
+  })
+  .superRefine((v, ctx) => {
+    if (
+      v.paymentMethod === "Bank Transfer" &&
+      (v.businessBankAccountId === "" || v.businessBankAccountId === "none")
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["businessBankAccountId"],
+        message: "Select the CCFLoans bank account used",
+      });
+    }
+  });
+
+export const cancelSchema = z.object({
+  reason: z
+    .string()
+    .trim()
+    .min(3, "Enter a reason")
+    .max(500, "Please keep this under 500 characters"),
 });
 
 export type ApplicationFormValues = z.infer<typeof applicationSchema>;
