@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter, Raleway } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
-import { ClerkProvider, SignIn } from "@clerk/nextjs";
+import { ClerkProvider } from "@clerk/nextjs";
 
 const ralewayHeading = Raleway({
   subsets: ["latin"],

@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/sidebar";
 
 const items = [
-  { title: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { title: "Admin Dashboard", href: "/admin", icon: LayoutDashboard },
 ];
 
 export function AppSidebar() {
