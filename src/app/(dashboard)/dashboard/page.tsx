@@ -1,3 +1,5 @@
+// src/app/(dashboard)/admin/page.tsx
+
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

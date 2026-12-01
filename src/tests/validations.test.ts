@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { applicationSchema } from "@/lib/validations";
+import {
+  applicationSchema,
+  clientEditSchema,
+  clientSchema,
+} from "@/lib/validations";
 
 const valid = {
   fullName: "John Kila",
@@ -73,5 +77,43 @@ describe("application validation", () => {
   it("rejects bad account numbers", () => {
     expect(ok({ accountNumber: "12" })).toBe(false);
     expect(ok({ accountNumber: "abcd1234" })).toBe(false);
+  });
+});
+
+const client = {
+  fullName: "Mary Tau",
+  phone: "7123 4567",
+  email: "",
+  address: "",
+  bankName: "BSP",
+  accountName: "Mary Tau",
+  accountNumber: "1000123456",
+  branch: "",
+  notes: "",
+};
+
+describe("client validation", () => {
+  it("accepts a valid client", () => {
+    expect(clientSchema.safeParse(client).success).toBe(true);
+  });
+  it("requires an account number on create", () => {
+    expect(
+      clientSchema.safeParse({ ...client, accountNumber: "" }).success,
+    ).toBe(false);
+  });
+  it("allows a blank account number on edit (keep current)", () => {
+    expect(
+      clientEditSchema.safeParse({ ...client, accountNumber: "" }).success,
+    ).toBe(true);
+  });
+  it("rejects a malformed account number on edit", () => {
+    expect(
+      clientEditSchema.safeParse({ ...client, accountNumber: "abc" }).success,
+    ).toBe(false);
+  });
+  it("rejects a bad phone", () => {
+    expect(clientSchema.safeParse({ ...client, phone: "12" }).success).toBe(
+      false,
+    );
   });
 });

@@ -33,7 +33,7 @@ const defaults: ApplicationFormValues = {
   hp: "",
 };
 
-function Field({
+export function Field({
   id,
   label,
   optional,

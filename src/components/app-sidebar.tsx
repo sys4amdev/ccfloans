@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { UserButton } from "@clerk/nextjs";
-import { LayoutDashboard } from "lucide-react";
+import { LayoutDashboard, Users } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -14,7 +14,8 @@ import {
 } from "@/components/ui/sidebar";
 
 const items = [
-  { title: "Admin Dashboard", href: "/admin", icon: LayoutDashboard },
+  { title: "Admin Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { title: "Clients", href: "/clients", icon: Users },
 ];
 
 export function AppSidebar() {
