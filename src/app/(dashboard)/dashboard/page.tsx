@@ -1,9 +1,10 @@
-import { sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { count } from "drizzle-orm";
+import { clients } from "@/lib/db/schema";
 
 export default function Dashboardpage() {
   return (
@@ -16,11 +17,12 @@ export default function Dashboardpage() {
 async function Dashboard() {
   await requireAdmin();
 
-  let dbOk = true;
+  let status = "Connection failed. Check DATABASE_URL and migrations.";
   try {
-    await db.execute(sql`select 1`);
+    const [row] = await db.select({ n: count() }).from(clients);
+    status = `Connected (${row.n} clients)`;
   } catch {
-    dbOk = false;
+    // keep the failure message
   }
 
   return (
@@ -30,9 +32,7 @@ async function Dashboard() {
         <CardHeader>
           <CardTitle>Database</CardTitle>
         </CardHeader>
-        <CardContent>
-          {dbOk ? "Connected" : "Connection failed. Check DATABASE_URL."}
-        </CardContent>
+        <CardContent>{status}</CardContent>
       </Card>
     </div>
   );
