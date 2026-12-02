@@ -3,8 +3,13 @@ import {
   accountEditSchema,
   accountSchema,
   applicationSchema,
+  cancelSchema,
   clientCreateSchema,
   clientSchema,
+  disbursementSchema,
+  repaymentSchema,
+  approveSchema,
+  loanSchema,
 } from "@/lib/validations";
 
 const valid = {
@@ -159,5 +164,144 @@ describe("bank account validation", () => {
     expect(
       accountEditSchema.safeParse({ ...acct, accountNumber: "abc" }).success,
     ).toBe(false);
+  });
+});
+
+// phase 5: repayment validation
+const loan = {
+  clientId: "3f2b8c1e-5d4a-4b6f-9a7e-1c2d3e4f5a6b",
+  principalAmount: "1000",
+  interestRate: "35",
+  durationDays: "14",
+  issuedAt: "2026-12-01",
+};
+const loanOk = (o: object) => loanSchema.safeParse({ ...loan, ...o }).success;
+
+describe("loan validation", () => {
+  it("accepts a valid loan", () => expect(loanOk({})).toBe(true));
+  it("principal", () => {
+    for (const a of [
+      "",
+      "0",
+      "0.00",
+      "-5",
+      "abc",
+      "1,000",
+      "1000000",
+      "10.555",
+    ])
+      expect(loanOk({ principalAmount: a }), a).toBe(false);
+    expect(loanOk({ principalAmount: "100.10" })).toBe(true);
+  });
+  it("rate", () => {
+    for (const r of ["", "101", "-1", "abc", "12.555"])
+      expect(loanOk({ interestRate: r }), r).toBe(false);
+    for (const r of ["0", "12.5", "100"])
+      expect(loanOk({ interestRate: r }), r).toBe(true);
+  });
+  it("duration", () => {
+    for (const d of ["", "0", "366", "abc", "1.5", "-3"])
+      expect(loanOk({ durationDays: d }), d).toBe(false);
+    for (const d of ["1", "14", "365"])
+      expect(loanOk({ durationDays: d }), d).toBe(true);
+  });
+  it("date and client", () => {
+    expect(loanOk({ issuedAt: "2026-02-30" })).toBe(false);
+    expect(loanOk({ clientId: "" })).toBe(false);
+  });
+});
+
+describe("approval, disbursement and cancel validation", () => {
+  it("approval needs a method and confirmation", () => {
+    const ok = { approvalMethod: "In person", note: "", confirmed: true };
+    expect(approveSchema.safeParse(ok).success).toBe(true);
+    expect(approveSchema.safeParse({ ...ok, approvalMethod: "" }).success).toBe(
+      false,
+    );
+    expect(approveSchema.safeParse({ ...ok, confirmed: false }).success).toBe(
+      false,
+    );
+  });
+  const disb = {
+    paymentMethod: "Cash",
+    businessBankAccountId: "",
+    clientAccountId: "none",
+    referenceNumber: "",
+    transactionDate: "2026-12-01",
+    notes: "",
+    confirmed: true,
+  };
+  it("cash disbursement needs no bank account", () => {
+    expect(disbursementSchema.safeParse(disb).success).toBe(true);
+  });
+  it("bank transfer needs a CCFLoans account", () => {
+    expect(
+      disbursementSchema.safeParse({ ...disb, paymentMethod: "Bank Transfer" })
+        .success,
+    ).toBe(false);
+    expect(
+      disbursementSchema.safeParse({
+        ...disb,
+        paymentMethod: "Bank Transfer",
+        businessBankAccountId: "3f2b8c1e-5d4a-4b6f-9a7e-1c2d3e4f5a6b",
+      }).success,
+    ).toBe(true);
+  });
+  it("disbursement needs confirmation", () => {
+    expect(
+      disbursementSchema.safeParse({ ...disb, confirmed: false }).success,
+    ).toBe(false);
+  });
+  it("cancel needs a reason", () => {
+    expect(cancelSchema.safeParse({ reason: "" }).success).toBe(false);
+    expect(
+      cancelSchema.safeParse({ reason: "Client changed their mind" }).success,
+    ).toBe(true);
+  });
+});
+
+// Phase 6.
+describe("repayment validation", () => {
+  const pay = {
+    amount: "500",
+    paymentMethod: "Cash",
+    businessBankAccountId: "",
+    clientAccountId: "none",
+    referenceNumber: "",
+    transactionDate: "2026-12-01",
+    notes: "",
+    confirmed: true,
+  };
+  const payOk = (o: object) =>
+    repaymentSchema.safeParse({ ...pay, ...o }).success;
+
+  it("accepts a valid cash payment", () => expect(payOk({})).toBe(true));
+  it("amount", () => {
+    for (const a of ["500", "500.5", "1350.00", "1999999.98"])
+      expect(payOk({ amount: a }), a).toBe(true);
+    for (const a of [
+      "",
+      "0",
+      "0.00",
+      "-1",
+      "abc",
+      "1,000",
+      "10.555",
+      "12345678",
+    ])
+      expect(payOk({ amount: a }), a).toBe(false);
+  });
+  it("bank transfer needs the CCFLoans account", () => {
+    expect(payOk({ paymentMethod: "Bank Transfer" })).toBe(false);
+    expect(
+      payOk({
+        paymentMethod: "Bank Transfer",
+        businessBankAccountId: "3f2b8c1e-5d4a-4b6f-9a7e-1c2d3e4f5a6b",
+      }),
+    ).toBe(true);
+  });
+  it("needs a valid date and confirmation", () => {
+    expect(payOk({ transactionDate: "2026-02-30" })).toBe(false);
+    expect(payOk({ confirmed: false })).toBe(false);
   });
 });

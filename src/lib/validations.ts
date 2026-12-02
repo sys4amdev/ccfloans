@@ -220,3 +220,77 @@ export const cancelSchema = z.object({
     .min(3, "Enter a reason")
     .max(500, "Please keep this under 500 characters"),
 });
+
+// Phase 6.
+// Up to 7 digits so a large balance can still be paid in one go
+export const repaymentAmountSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{1,7}(\.\d{1,2})?$/, "Enter an amount in kina, e.g. 500 or 500.50")
+  .refine((v) => /[1-9]/.test(v), "Amount must be more than zero");
+
+export const repaymentSchema = z
+  .object({
+    amount: repaymentAmountSchema,
+    paymentMethod: z.enum(["Cash", "Bank Transfer"], {
+      error: "Select a payment method",
+    }),
+    businessBankAccountId: optionalId,
+    clientAccountId: optionalId,
+    referenceNumber: z
+      .string()
+      .trim()
+      .max(100, "Please keep this under 100 characters"),
+    transactionDate: validDate,
+    notes: z.string().trim().max(500, "Please keep this under 500 characters"),
+    confirmed: z.boolean().refine((v) => v === true, "Tick the box to confirm"),
+  })
+  .superRefine((v, ctx) => {
+    if (
+      v.paymentMethod === "Bank Transfer" &&
+      (v.businessBankAccountId === "" || v.businessBankAccountId === "none")
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["businessBankAccountId"],
+        message: "Select the CCFLoans account that received the money",
+      });
+    }
+  });
+
+// phase 7.
+export const proposeSchema = z.object({
+  interestRate: loanSchema.shape.interestRate,
+  durationDays: loanSchema.shape.durationDays,
+  startDate: validDate,
+  reason: z
+    .string()
+    .trim()
+    .min(10, "Explain the reason (at least 10 characters)")
+    .max(500, "Please keep this under 500 characters"),
+  legalChecked: z
+    .boolean()
+    .refine((v) => v === true, "Tick the box to confirm"),
+});
+
+export const confirmCfFormSchema = z.object({
+  agreementMethod: z.enum(approvalMethods, {
+    error: "Select how the client agreed",
+  }),
+  evidenceNote: z
+    .string()
+    .trim()
+    .min(10, "Describe the evidence (at least 10 characters)")
+    .max(1000, "Please keep this under 1000 characters"),
+  clientAgreed: z
+    .boolean()
+    .refine((v) => v === true, "Tick the box to confirm"),
+  legalChecked: z
+    .boolean()
+    .refine((v) => v === true, "Tick the box to confirm"),
+});
+
+export const confirmCfSchema = confirmCfFormSchema.extend({
+  proposalId: z.uuid(),
+});
+export const cancelCfSchema = cancelSchema.extend({ proposalId: z.uuid() });

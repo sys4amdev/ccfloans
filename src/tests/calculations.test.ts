@@ -8,6 +8,8 @@ import {
   isValidDate,
   outstandingBalance,
   sumAmounts,
+  allocateRepayment,
+  toMoney,
 } from "@/lib/calculations";
 
 describe("calculateLoan", () => {
@@ -113,5 +115,70 @@ describe("displayStatus", () => {
     expect(displayStatus("Draft", "2026-11-01", today)).toBe("Draft");
     expect(displayStatus("Paid", "2026-11-01", today)).toBe("Paid");
     expect(displayStatus("Approved", "2026-11-01", today)).toBe("Approved");
+  });
+});
+
+// phase 6
+describe("toMoney", () => {
+  it("normalises to 2 decimal places", () => {
+    expect(toMoney("500")).toBe("500.00");
+    expect(toMoney("500.5")).toBe("500.50");
+  });
+});
+
+describe("allocateRepayment", () => {
+  it("accepts a partial payment", () => {
+    expect(allocateRepayment("1350.00", "0.00", "500")).toEqual({
+      ok: true,
+      balanceBefore: "1350.00",
+      balanceAfter: "850.00",
+      fullyPaid: false,
+    });
+  });
+  it("accounts for earlier payments", () => {
+    expect(allocateRepayment("1350.00", "850.00", "300.50")).toMatchObject({
+      ok: true,
+      balanceBefore: "500.00",
+      balanceAfter: "199.50",
+      fullyPaid: false,
+    });
+  });
+  it("marks the loan fully paid only at exactly zero", () => {
+    expect(allocateRepayment("1350.00", "850.00", "500")).toMatchObject({
+      ok: true,
+      balanceAfter: "0.00",
+      fullyPaid: true,
+    });
+    expect(allocateRepayment("1350.00", "850.00", "499.99")).toMatchObject({
+      ok: true,
+      balanceAfter: "0.01",
+      fullyPaid: false,
+    });
+  });
+  it("rejects overpayment, even by one toea", () => {
+    expect(allocateRepayment("1350.00", "850.00", "500.01")).toEqual({
+      ok: false,
+      reason: "overpayment",
+      balanceBefore: "500.00",
+    });
+    expect(allocateRepayment("1350.00", "1350.00", "0.01")).toMatchObject({
+      ok: false,
+      reason: "overpayment",
+    });
+  });
+  it("rejects invalid amounts", () => {
+    for (const a of ["0", "-5", "abc", "", "10.555"]) {
+      expect(allocateRepayment("1350.00", "0.00", a), a).toMatchObject({
+        ok: false,
+        reason: "invalid",
+      });
+    }
+  });
+  it("has no floating point errors", () => {
+    expect(allocateRepayment("0.30", "0.10", "0.20")).toMatchObject({
+      ok: true,
+      balanceAfter: "0.00",
+      fullyPaid: true,
+    });
   });
 });

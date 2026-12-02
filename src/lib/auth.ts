@@ -18,3 +18,9 @@ export async function requireAdmin(): Promise<string> {
 
   return userId;
 }
+
+export async function getAdminId(): Promise<string | null> {
+  const { userId } = await auth();
+  const adminId = process.env.ADMIN_CLERK_USER_ID;
+  return userId && adminId && userId === adminId ? userId : null;
+}

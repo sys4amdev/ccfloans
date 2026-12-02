@@ -49,7 +49,7 @@ type Option = { id: string; label: string };
 
 const GENERIC_ERROR = "Something went wrong. Please try again.";
 
-function ConfirmCheckbox({
+export function ConfirmCheckbox({
   id,
   checked,
   onChange,

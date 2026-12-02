@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { and, asc, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { RepaymentDialog } from "@/components/forms/repayment-form";
 import {
   auditLogs,
   businessBankAccounts,
@@ -139,7 +140,11 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
   // Account choices are only needed for the disbursement form
   let businessOptions: { id: string; label: string }[] = [];
   let clientOptions: { id: string; label: string }[] = [];
-  if (loan.status === "Approved") {
+  if (
+    loan.status === "Approved" ||
+    loan.status === "Active" ||
+    loan.status === "Overdue"
+  ) {
     const biz = await db
       .select()
       .from(businessBankAccounts)
@@ -183,6 +188,18 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
               clientAccounts={clientOptions}
             />
           )}
+          {(loan.status === "Active" || loan.status === "Overdue") &&
+            balance !== null && (
+              <RepaymentDialog
+                loanId={loan.id}
+                clientName={client?.fullName ?? ""}
+                balance={balance}
+                minDate={disbursements[0]?.transactionDate ?? loan.issuedAt}
+                today={today}
+                businessAccounts={businessOptions}
+                clientAccounts={clientOptions}
+              />
+            )}
           {(loan.status === "Draft" || loan.status === "Approved") && (
             <CancelLoanDialog loanId={loan.id} />
           )}
@@ -242,6 +259,11 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
                   "—"
                 )}
               </Detail>
+              {loan.completedAt && (
+                <Detail label="Completed">
+                  {formatDateTime(loan.completedAt)}
+                </Detail>
+              )}
             </dl>
           </CardContent>
         </Card>
@@ -328,7 +350,10 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
                 <TableHead>Date</TableHead>
                 <TableHead>Amount Repaid</TableHead>
                 <TableHead>Method</TableHead>
+                <TableHead>Received into</TableHead>
+                <TableHead>Paid from</TableHead>
                 <TableHead>Reference</TableHead>
+                <TableHead>Notes</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -337,7 +362,18 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
                   <TableCell>{formatDate(r.transactionDate)}</TableCell>
                   <TableCell>{formatKina(r.amount)}</TableCell>
                   <TableCell>{r.paymentMethod}</TableCell>
+                  <TableCell>
+                    {r.bizBank
+                      ? `${r.bizBank} ${maskAccountNumber(r.bizNumber ?? "")}`
+                      : "—"}
+                  </TableCell>
+                  <TableCell>
+                    {r.clientBank
+                      ? `${r.clientBank} ${maskAccountNumber(r.clientNumber ?? "")}`
+                      : "—"}
+                  </TableCell>
                   <TableCell>{r.referenceNumber || "—"}</TableCell>
+                  <TableCell>{r.notes || "—"}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

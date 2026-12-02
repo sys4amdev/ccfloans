@@ -96,3 +96,75 @@ export function displayStatus(
   if (days <= DUE_SOON_DAYS) return "Due Soon";
   return "Active";
 }
+
+// ---------- Phase 6 ----------
+/** Round a validated amount string to 2 decimal places (half-up). */
+export function toMoney(value: string): string {
+  return new D(value).toDecimalPlaces(2, D.ROUND_HALF_UP).toFixed(2);
+}
+
+export type Allocation =
+  | {
+      ok: true;
+      balanceBefore: string;
+      balanceAfter: string;
+      fullyPaid: boolean;
+    }
+  | { ok: false; reason: "invalid" | "overpayment"; balanceBefore: string };
+
+/**
+ * REPAYMENT ALLOCATION POLICY: a repayment is applied in full to one loan.
+ * It must be more than zero, have at most 2 decimal places, and not exceed
+ * the outstanding balance (no overpayments). The loan is fully paid only
+ * when the balance after the payment is exactly 0.00.
+ */
+export function allocateRepayment(
+  totalDue: string,
+  repaidSoFar: string,
+  amount: string,
+): Allocation {
+  const before = new D(totalDue).minus(new D(repaidSoFar));
+  const balanceBefore = before.toFixed(2);
+
+  let pay: Decimal;
+  try {
+    pay = new D(amount);
+  } catch {
+    return { ok: false, reason: "invalid", balanceBefore };
+  }
+  if (!pay.isFinite() || pay.lte(0) || pay.decimalPlaces() > 2) {
+    return { ok: false, reason: "invalid", balanceBefore };
+  }
+  if (pay.gt(before)) {
+    return { ok: false, reason: "overpayment", balanceBefore };
+  }
+  const after = before.minus(pay);
+  return {
+    ok: true,
+    balanceBefore,
+    balanceAfter: after.toFixed(2),
+    fullyPaid: after.isZero(),
+  };
+}
+
+// phase 7.
+export type Eligibility = { ok: true } | { ok: false; reason: string };
+
+/** A loan can be carried forward only when it is open, due, and still owes money. */
+export function carryForwardEligibility(
+  status: LoanStatus,
+  dueAt: string,
+  balance: string,
+  today: string,
+): Eligibility {
+  if (status !== "Active" && status !== "Overdue") {
+    return { ok: false, reason: "Only active loans can be carried forward." };
+  }
+  if (new D(balance).lte(0)) {
+    return { ok: false, reason: "This loan has no outstanding balance." };
+  }
+  if (daysBetween(today, dueAt) > 0) {
+    return { ok: false, reason: "This loan is not due yet." };
+  }
+  return { ok: true };
+}
