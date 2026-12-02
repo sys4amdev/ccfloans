@@ -7,8 +7,21 @@ import { clients } from "@/lib/db/schema";
 import { requireAdmin } from "@/lib/auth";
 import { todayPng } from "@/lib/calculations";
 import { LoanForm } from "@/components/forms/loan-form";
+import { Suspense } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 
-export default async function NewLoanPage({
+export default function NewLoanPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ clientId?: string }>;
+}) {
+  return (
+    <Suspense fallback={<Skeleton />}>
+      <NewLoan searchParams={searchParams} />
+    </Suspense>
+  );
+}
+async function NewLoan({
   searchParams,
 }: {
   searchParams: Promise<{ clientId?: string }>;

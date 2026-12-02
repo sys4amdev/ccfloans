@@ -1,3 +1,5 @@
+// src/lib/email.ts
+
 import "server-only";
 import { Resend } from "resend";
 import type { ApplicationData } from "@/lib/validations";
@@ -79,15 +81,18 @@ export async function sendApplicationEmail(
       { idempotencyKey },
     );
     if (error || !data?.id) {
-      console.error(
-        "Application email rejected:",
-        error?.name ?? "no id returned",
-      );
+      console.error("Application email rejected:", {
+        name: error?.name,
+        message: error?.message,
+        statusCode: error?.statusCode,
+        response: error,
+      });
+
       return { ok: false };
     }
     return { ok: true, id: data.id };
-  } catch {
-    console.error("Application email request failed");
+  } catch (error) {
+    console.error("Application email request failed:", error);
     return { ok: false };
   }
 }

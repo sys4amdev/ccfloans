@@ -1,5 +1,3 @@
-// src/components/forms/client-form.tsx
-
 "use client";
 
 import { useState } from "react";
@@ -14,8 +12,9 @@ import {
   type DuplicateClient,
 } from "@/app/actions/clients";
 import {
-  clientEditSchema,
+  clientCreateSchema,
   clientSchema,
+  type ClientCreateValues,
   type ClientFormValues,
 } from "@/lib/validations";
 import { Field } from "@/components/forms/application-form";
@@ -32,31 +31,72 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
-export type EditableClient = Omit<ClientFormValues, "accountNumber"> & {
-  id: string;
-  maskedAccount: string;
-};
+export type EditableClient = ClientFormValues & { id: string };
 
-const empty: ClientFormValues = {
+const empty: ClientCreateValues = {
   fullName: "",
   phone: "",
   email: "",
   address: "",
+  company: "",
+  location: "",
+  notes: "",
   bankName: "",
   accountName: "",
   accountNumber: "",
   branch: "",
-  notes: "",
 };
+
+export function DuplicateWarning({
+  duplicates,
+  busy,
+  confirmLabel,
+  onBack,
+  onConfirm,
+}: {
+  duplicates: DuplicateClient[];
+  busy: boolean;
+  confirmLabel: string;
+  onBack: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <Alert role="alert">
+      <AlertTitle>A similar client already exists</AlertTitle>
+      <AlertDescription className="space-y-3">
+        <ul className="list-disc pl-5">
+          {duplicates.map((d) => (
+            <li key={d.id}>
+              <Link href={`/clients/${d.id}`} className="underline">
+                {d.fullName}
+              </Link>{" "}
+              ({d.phone}){d.archived ? " – archived" : ""}
+            </li>
+          ))}
+        </ul>
+        <p>
+          The phone number or account number matches. Is this a different
+          person?
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" onClick={onBack} disabled={busy}>
+            Go back
+          </Button>
+          <Button size="sm" onClick={onConfirm} disabled={busy}>
+            {confirmLabel}
+          </Button>
+        </div>
+      </AlertDescription>
+    </Alert>
+  );
+}
 
 export function ClientFormDialog(
   props: { mode: "create" } | { mode: "edit"; client: EditableClient },
 ) {
   const router = useRouter();
   const client = props.mode === "edit" ? props.client : null;
-  const defaults: ClientFormValues = client
-    ? { ...client, accountNumber: "" }
-    : empty;
+  const defaults: ClientCreateValues = client ? { ...empty, ...client } : empty;
 
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -69,15 +109,15 @@ export function ClientFormDialog(
     reset,
     getValues,
     formState: { errors },
-  } = useForm<ClientFormValues>({
+  } = useForm<ClientCreateValues>({
     resolver: zodResolver(
-      client ? clientEditSchema : clientSchema,
-    ) as Resolver<ClientFormValues>,
+      client ? clientSchema : clientCreateSchema,
+    ) as unknown as Resolver<ClientCreateValues>,
     defaultValues: defaults,
     mode: "onTouched",
   });
 
-  const reg = (name: keyof ClientFormValues) => ({
+  const reg = (name: keyof ClientCreateValues) => ({
     id: `client-${name}`,
     "aria-invalid": !!errors[name],
     "aria-describedby": errors[name] ? `client-${name}-error` : undefined,
@@ -93,7 +133,7 @@ export function ClientFormDialog(
     setOpen(next);
   }
 
-  async function save(values: ClientFormValues, confirm: boolean) {
+  async function save(values: ClientCreateValues, confirm: boolean) {
     setSaving(true);
     setServerError(null);
     try {
@@ -121,17 +161,19 @@ export function ClientFormDialog(
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger>
-        {client ? (
-          <Button variant="outline">
-            <Pencil aria-hidden /> Edit
-          </Button>
-        ) : (
-          <Button>
-            <Plus aria-hidden /> Register Client
-          </Button>
-        )}
-      </DialogTrigger>
+      <DialogTrigger
+        render={
+          client ? (
+            <Button variant="outline">
+              <Pencil aria-hidden /> Edit
+            </Button>
+          ) : (
+            <Button>
+              <Plus aria-hidden /> Register Client
+            </Button>
+          )
+        }
+      />
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>
@@ -139,46 +181,18 @@ export function ClientFormDialog(
           </DialogTitle>
           <DialogDescription>
             Fields marked optional can be left empty.
+            {client && " Bank accounts are managed on the client page."}
           </DialogDescription>
         </DialogHeader>
 
         {duplicates && (
-          <Alert role="alert">
-            <AlertTitle>A similar client already exists</AlertTitle>
-            <AlertDescription className="space-y-3">
-              <ul className="list-disc pl-5">
-                {duplicates.map((d) => (
-                  <li key={d.id}>
-                    <Link href={`/clients/${d.id}`} className="underline">
-                      {d.fullName}
-                    </Link>{" "}
-                    ({d.phone}){d.archived ? " – archived" : ""}
-                  </li>
-                ))}
-              </ul>
-              <p>
-                The phone number or account number matches. Is this a different
-                person?
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setDuplicates(null)}
-                  disabled={saving}
-                >
-                  Go back
-                </Button>
-                <Button
-                  size="sm"
-                  onClick={() => save(getValues(), true)}
-                  disabled={saving}
-                >
-                  {client ? "Save anyway" : "Register anyway"}
-                </Button>
-              </div>
-            </AlertDescription>
-          </Alert>
+          <DuplicateWarning
+            duplicates={duplicates}
+            busy={saving}
+            confirmLabel={client ? "Save anyway" : "Register anyway"}
+            onBack={() => setDuplicates(null)}
+            onConfirm={() => save(getValues(), true)}
+          />
         )}
 
         {serverError && (
@@ -233,44 +247,20 @@ export function ClientFormDialog(
             <Input autoComplete="off" {...reg("address")} />
           </Field>
           <Field
-            id="client-bankName"
-            label="Bank name"
-            error={errors.bankName?.message}
-          >
-            <Input autoComplete="off" {...reg("bankName")} />
-          </Field>
-          <Field
-            id="client-accountName"
-            label="Account name"
-            error={errors.accountName?.message}
-          >
-            <Input autoComplete="off" {...reg("accountName")} />
-          </Field>
-          <Field
-            id="client-accountNumber"
-            label="Account number"
-            error={errors.accountNumber?.message}
-          >
-            <>
-              <Input
-                inputMode="numeric"
-                autoComplete="off"
-                {...reg("accountNumber")}
-              />
-              {client && (
-                <p className="text-sm text-muted-foreground">
-                  Current: {client.maskedAccount}. Leave blank to keep it.
-                </p>
-              )}
-            </>
-          </Field>
-          <Field
-            id="client-branch"
-            label="Branch"
+            id="client-company"
+            label="Company or workplace"
             optional
-            error={errors.branch?.message}
+            error={errors.company?.message}
           >
-            <Input autoComplete="off" {...reg("branch")} />
+            <Input autoComplete="off" {...reg("company")} />
+          </Field>
+          <Field
+            id="client-location"
+            label="Location"
+            optional
+            error={errors.location?.message}
+          >
+            <Input autoComplete="off" {...reg("location")} />
           </Field>
           <Field
             id="client-notes"
@@ -280,6 +270,51 @@ export function ClientFormDialog(
           >
             <Textarea rows={3} {...reg("notes")} />
           </Field>
+
+          {!client && (
+            <fieldset className="space-y-4 rounded-lg border p-4">
+              <legend className="px-1 font-semibold">
+                Bank account (optional)
+              </legend>
+              <p className="text-sm text-muted-foreground">
+                Leave this section empty if the client has no bank account yet.
+                You can add accounts later.
+              </p>
+              <Field
+                id="client-bankName"
+                label="Bank name"
+                error={errors.bankName?.message}
+              >
+                <Input autoComplete="off" {...reg("bankName")} />
+              </Field>
+              <Field
+                id="client-accountName"
+                label="Account name"
+                error={errors.accountName?.message}
+              >
+                <Input autoComplete="off" {...reg("accountName")} />
+              </Field>
+              <Field
+                id="client-accountNumber"
+                label="Account number"
+                error={errors.accountNumber?.message}
+              >
+                <Input
+                  inputMode="numeric"
+                  autoComplete="off"
+                  {...reg("accountNumber")}
+                />
+              </Field>
+              <Field
+                id="client-branch"
+                label="Branch"
+                optional
+                error={errors.branch?.message}
+              >
+                <Input autoComplete="off" {...reg("branch")} />
+              </Field>
+            </fieldset>
+          )}
 
           <Button type="submit" className="w-full" disabled={saving}>
             {saving ? (

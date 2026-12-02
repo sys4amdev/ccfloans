@@ -4,7 +4,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
 import { Ban, Banknote, CheckCircle2, Loader2 } from "lucide-react";
@@ -255,14 +255,13 @@ export function DisbursementDialog({
     control,
     handleSubmit,
     reset,
-    watch,
     formState: { errors, isSubmitting },
   } = useForm<DisbursementValues>({
     resolver: zodResolver(disbursementSchema),
     defaultValues: defaults,
     mode: "onTouched",
   });
-  const method = watch("paymentMethod");
+  const method = useWatch({ control, name: "paymentMethod" });
 
   async function onSubmit(values: DisbursementValues) {
     setError(null);

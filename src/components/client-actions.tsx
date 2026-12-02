@@ -1,3 +1,5 @@
+// src/components/client-actions.tsx
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -18,10 +20,10 @@ import {
 import { Button } from "@/components/ui/button";
 
 export function RevealAccountNumber({
-  id,
+  accountId,
   masked,
 }: {
-  id: string;
+  accountId: string;
   masked: string;
 }) {
   const [full, setFull] = useState<string | null>(null);
@@ -39,7 +41,7 @@ export function RevealAccountNumber({
     setLoading(true);
     setError(false);
     try {
-      const r = await revealAccountNumber(id);
+      const r = await revealAccountNumber(accountId);
       if (r.ok) setFull(r.accountNumber);
       else setError(true);
     } catch {

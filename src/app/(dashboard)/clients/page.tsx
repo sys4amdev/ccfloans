@@ -1,10 +1,9 @@
 // src/app/(dashboard)/clients/page.tsx
 
 import Link from "next/link";
-import { Suspense } from "react";
-import { asc, ilike, isNull, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, eq, ilike, isNull, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { clients } from "@/lib/db/schema";
+import { clientAccounts, clients } from "@/lib/db/schema";
 import { requireAdmin } from "@/lib/auth";
 import { escapeLike, maskAccountNumber } from "@/lib/utils";
 import { ClientFormDialog } from "@/components/forms/client-form";
@@ -19,7 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-
+import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const PAGE_SIZE = 20;
@@ -58,6 +57,7 @@ async function Clients({
         ilike(clients.fullName, like),
         ilike(clients.email, like),
         ilike(clients.phone, like),
+        ilike(clients.company, like),
         qDigits.length >= 3
           ? sql`regexp_replace(${clients.phone}, '[^0-9]', '', 'g') like ${`%${qDigits}%`}`
           : undefined,
@@ -70,16 +70,20 @@ async function Clients({
       id: clients.id,
       fullName: clients.fullName,
       phone: clients.phone,
-      bankName: clients.bankName,
-      accountNumber: clients.accountNumber,
+      location: clients.location,
       archivedAt: clients.archivedAt,
+      bankName: clientAccounts.bankName,
+      accountNumber: clientAccounts.accountNumber,
     })
     .from(clients)
-    .where(
-      filters.length
-        ? sql.join(filters.filter(Boolean) as SQL[], sql` and `)
-        : undefined,
+    .leftJoin(
+      clientAccounts,
+      and(
+        eq(clientAccounts.clientId, clients.id),
+        eq(clientAccounts.isPrimary, true),
+      ),
     )
+    .where(and(...filters))
     .orderBy(asc(clients.fullName))
     .limit(PAGE_SIZE + 1)
     .offset((page - 1) * PAGE_SIZE);
@@ -107,7 +111,7 @@ async function Clients({
         <Input
           name="q"
           defaultValue={q}
-          placeholder="Search by name, phone or email"
+          placeholder="Search by name, phone, email or company"
           aria-label="Search clients"
         />
         {showArchived && <input type="hidden" name="archived" value="1" />}
@@ -140,8 +144,8 @@ async function Clients({
             <TableRow>
               <TableHead>Name</TableHead>
               <TableHead>Phone</TableHead>
-              <TableHead>Bank</TableHead>
-              <TableHead>Account</TableHead>
+              <TableHead>Location</TableHead>
+              <TableHead>Primary Account</TableHead>
               <TableHead>Status</TableHead>
             </TableRow>
           </TableHeader>
@@ -157,9 +161,11 @@ async function Clients({
                   </Link>
                 </TableCell>
                 <TableCell>{c.phone}</TableCell>
-                <TableCell>{c.bankName}</TableCell>
+                <TableCell>{c.location || "—"}</TableCell>
                 <TableCell className="font-mono">
-                  {maskAccountNumber(c.accountNumber)}
+                  {c.accountNumber
+                    ? `${c.bankName} ${maskAccountNumber(c.accountNumber)}`
+                    : "—"}
                 </TableCell>
                 <TableCell>
                   <Badge variant={c.archivedAt ? "secondary" : "outline"}>
@@ -176,6 +182,7 @@ async function Clients({
         <div className="flex items-center justify-between">
           {page > 1 ? (
             <Button
+              nativeButton={false}
               variant="outline"
               render={<Link href={href(page - 1)}>Previous</Link>}
             />
@@ -185,6 +192,7 @@ async function Clients({
           <span className="text-sm text-muted-foreground">Page {page}</span>
           {hasNext ? (
             <Button
+              nativeButton={false}
               variant="outline"
               render={<Link href={href(page + 1)}>Next</Link>}
             />

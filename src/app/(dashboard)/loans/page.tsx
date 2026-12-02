@@ -17,6 +17,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Suspense } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const PAGE_SIZE = 20;
 const FILTERS = [
@@ -31,7 +33,19 @@ const FILTERS = [
 ] as const;
 type Filter = (typeof FILTERS)[number];
 
-export default async function LoansPage({
+export default function LoansPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string; page?: string }>;
+}) {
+  return (
+    <Suspense fallback={<Skeleton />}>
+      <Loans searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function Loans({
   searchParams,
 }: {
   searchParams: Promise<{ status?: string; page?: string }>;
@@ -93,7 +107,10 @@ export default async function LoansPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Loans</h1>
-        <Button render={<Link href="/new-loan">New Loan</Link>} />
+        <Button
+          nativeButton={false}
+          render={<Link href="/new-loan">New Loan</Link>}
+        />
       </div>
 
       <nav aria-label="Filter by status" className="flex flex-wrap gap-2">
@@ -101,6 +118,7 @@ export default async function LoansPage({
           <Button
             key={f}
             size="sm"
+            nativeButton={false}
             variant={f === filter ? "default" : "outline"}
             render={
               <Link
@@ -161,6 +179,7 @@ export default async function LoansPage({
         <div className="flex items-center justify-between">
           {page > 1 ? (
             <Button
+              nativeButton={false}
               variant="outline"
               render={<Link href={href(filter, page - 1)}>Previous</Link>}
             />
@@ -170,6 +189,7 @@ export default async function LoansPage({
           <span className="text-sm text-muted-foreground">Page {page}</span>
           {hasNext ? (
             <Button
+              nativeButton={false}
               variant="outline"
               render={<Link href={href(filter, page + 1)}>Next</Link>}
             />

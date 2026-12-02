@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  accountEditSchema,
+  accountSchema,
   applicationSchema,
-  clientEditSchema,
+  clientCreateSchema,
   clientSchema,
 } from "@/lib/validations";
 
@@ -85,35 +87,77 @@ const client = {
   phone: "7123 4567",
   email: "",
   address: "",
-  bankName: "BSP",
-  accountName: "Mary Tau",
-  accountNumber: "1000123456",
-  branch: "",
+  company: "",
+  location: "",
   notes: "",
+  bankName: "",
+  accountName: "",
+  accountNumber: "",
+  branch: "",
 };
 
 describe("client validation", () => {
-  it("accepts a valid client", () => {
+  it("accepts client details only (no bank account)", () => {
+    expect(clientCreateSchema.safeParse(client).success).toBe(true);
     expect(clientSchema.safeParse(client).success).toBe(true);
   });
-  it("requires an account number on create", () => {
+  it("accepts a complete bank account", () => {
     expect(
-      clientSchema.safeParse({ ...client, accountNumber: "" }).success,
-    ).toBe(false);
-  });
-  it("allows a blank account number on edit (keep current)", () => {
-    expect(
-      clientEditSchema.safeParse({ ...client, accountNumber: "" }).success,
+      clientCreateSchema.safeParse({
+        ...client,
+        bankName: "BSP",
+        accountName: "Mary Tau",
+        accountNumber: "1000 123 456",
+      }).success,
     ).toBe(true);
   });
-  it("rejects a malformed account number on edit", () => {
+  it("rejects a partly filled bank account", () => {
     expect(
-      clientEditSchema.safeParse({ ...client, accountNumber: "abc" }).success,
+      clientCreateSchema.safeParse({ ...client, bankName: "BSP" }).success,
+    ).toBe(false);
+    expect(
+      clientCreateSchema.safeParse({
+        ...client,
+        bankName: "BSP",
+        accountName: "Mary Tau",
+        accountNumber: "abc",
+      }).success,
     ).toBe(false);
   });
-  it("rejects a bad phone", () => {
+  it("rejects a bad phone or missing name", () => {
     expect(clientSchema.safeParse({ ...client, phone: "12" }).success).toBe(
       false,
     );
+    expect(clientSchema.safeParse({ ...client, fullName: "" }).success).toBe(
+      false,
+    );
+  });
+});
+
+describe("bank account validation", () => {
+  const acct = {
+    bankName: "BSP",
+    accountName: "Mary Tau",
+    accountNumber: "1000123456",
+    branch: "",
+    isPrimary: false,
+  };
+  it("accepts a valid account", () => {
+    expect(accountSchema.safeParse(acct).success).toBe(true);
+  });
+  it("requires an account number when adding", () => {
+    expect(
+      accountSchema.safeParse({ ...acct, accountNumber: "" }).success,
+    ).toBe(false);
+  });
+  it("allows a blank account number when editing (keep current)", () => {
+    expect(
+      accountEditSchema.safeParse({ ...acct, accountNumber: "" }).success,
+    ).toBe(true);
+  });
+  it("rejects a malformed account number when editing", () => {
+    expect(
+      accountEditSchema.safeParse({ ...acct, accountNumber: "abc" }).success,
+    ).toBe(false);
   });
 });

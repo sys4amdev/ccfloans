@@ -41,6 +41,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Suspense } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 function Detail({
   label,
@@ -62,11 +64,19 @@ const auditLabel = (action: string) => {
   return s.charAt(0).toUpperCase() + s.slice(1);
 };
 
-export default async function LoanDetailPage({
+export default function LoanDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  return (
+    <Suspense fallback={<Skeleton />}>
+      <LoanDetail params={params} />
+    </Suspense>
+  );
+}
+
+async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();

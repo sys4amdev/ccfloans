@@ -3,6 +3,8 @@
 import { z } from "zod";
 import { isValidDate } from "@/lib/calculations";
 
+// phase 3:
+
 export const PNG_PHONE = /^(?:\+?675|00675)?\d{7,8}$/;
 export const AMOUNT = /^\d{1,6}(\.\d{1,2})?$/; // up to 999,999.99, no commas
 export const ACCOUNT_NUMBER = /^[0-9][0-9 -]{3,29}$/;
@@ -55,21 +57,72 @@ export const applicationServerSchema = applicationSchema.extend({
   submissionId: z.uuid(),
 });
 
+const validDate = z.string().refine(isValidDate, "Enter a valid date");
+
+export type ApplicationFormValues = z.infer<typeof applicationSchema>;
+export type ApplicationData = Omit<ApplicationFormValues, "hp">;
+
+// Phase 4.
 export const clientSchema = applicationSchema
+  .pick({ fullName: true, phone: true, email: true, address: true })
+  .extend({
+    company: optionalText(100),
+    location: optionalText(100),
+    notes: optionalText(2000),
+  });
+
+// Registering a client: bank account is optional, but all-or-nothing
+export const clientCreateSchema = clientSchema
+  .extend({
+    bankName: z
+      .string()
+      .trim()
+      .max(100, "Please keep this under 100 characters"),
+    accountName: z
+      .string()
+      .trim()
+      .max(100, "Please keep this under 100 characters"),
+    accountNumber: z.string().trim().max(30, "Account number is too long"),
+    branch: optionalText(100),
+  })
+  .superRefine((v, ctx) => {
+    const any =
+      v.bankName !== "" || v.accountName !== "" || v.accountNumber !== "";
+    if (!any) return;
+    if (v.bankName.length < 2) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["bankName"],
+        message: "Enter the bank name",
+      });
+    }
+    if (v.accountName.length < 2) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["accountName"],
+        message: "Enter the account name",
+      });
+    }
+    if (!ACCOUNT_NUMBER.test(v.accountNumber)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["accountNumber"],
+        message: "Enter the account number (digits only)",
+      });
+    }
+  });
+
+export const accountSchema = applicationSchema
   .pick({
-    fullName: true,
-    phone: true,
-    email: true,
-    address: true,
     bankName: true,
     accountName: true,
     accountNumber: true,
     branch: true,
   })
-  .extend({ notes: optionalText(2000) });
+  .extend({ isPrimary: z.boolean() });
 
-// On edit, a blank account number means "Keep the current one"
-export const clientEditSchema = clientSchema.extend({
+// On edit, a blank account number means "keep the current one"
+export const accountEditSchema = accountSchema.extend({
   accountNumber: z
     .string()
     .trim()
@@ -79,7 +132,11 @@ export const clientEditSchema = clientSchema.extend({
     ),
 });
 
-const validDate = z.string().refine(isValidDate, "Enter a valid date");
+export type ClientFormValues = z.infer<typeof clientSchema>;
+export type ClientCreateValues = z.infer<typeof clientCreateSchema>;
+export type AccountFormValues = z.infer<typeof accountSchema>;
+
+// Phase 5.
 
 export const loanSchema = z.object({
   clientId: z.uuid({ error: "Select a client" }),
@@ -163,7 +220,3 @@ export const cancelSchema = z.object({
     .min(3, "Enter a reason")
     .max(500, "Please keep this under 500 characters"),
 });
-
-export type ApplicationFormValues = z.infer<typeof applicationSchema>;
-export type ApplicationData = Omit<ApplicationFormValues, "hp">;
-export type ClientFormValues = z.infer<typeof clientSchema>;

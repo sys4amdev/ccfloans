@@ -216,7 +216,11 @@ export function LoanForm({
             "Save as Draft"
           )}
         </Button>
-        <Button variant="outline" render={<Link href="/loans">Cancel</Link>} />
+        <Button
+          nativeButton={false}
+          variant="outline"
+          render={<Link href="/loans">Cancel</Link>}
+        />
       </div>
     </form>
   );
