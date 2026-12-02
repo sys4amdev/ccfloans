@@ -75,6 +75,7 @@ async function Repayments({
       clientName: clients.fullName,
       totalDue: loans.totalDue,
       dueAt: loans.dueAt,
+      issuedAt: loans.issuedAt,
       status: loans.status,
     })
     .from(loans)
@@ -188,7 +189,7 @@ async function Repayments({
                 const disbursedOn =
                   txs.find(
                     (t) => t.loanId === l.id && t.type === "Disbursement",
-                  )?.transactionDate ?? "2000-01-01";
+                  )?.transactionDate ?? l.issuedAt;
                 return (
                   <TableRow key={l.id}>
                     <TableCell>

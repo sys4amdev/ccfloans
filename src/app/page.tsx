@@ -1,84 +1,69 @@
-import { ApplicationForm } from "@/components/forms/application-form";
+import Footer from "@/components/config/footer";
+import Header from "@/components/config/header";
+import { Button } from "@/components/ui/button";
+import { ArrowUpRight } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
 
 export default function HomePage() {
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="border-b p-4">
-        <div className="mx-auto flex max-w-6xl items-center gap-3">
-          <div className="flex size-10 items-center justify-center rounded bg-muted text-xs">
-            Logo
+    <>
+      <Header />
+      <section className="mb-4 w-full">
+        <div className="mx-auto max-w-7xl px-5 lg:px-8">
+          <div className="relative h-56 w-full overflow-hidden sm:h-72 lg:h-96">
+            <Image
+              src="/images/financial-cash.jpg"
+              alt="Financial assistance"
+              fill
+              priority
+              sizes="(min-width: 1280px) 1216px, 100vw"
+              className="object-cover object-center"
+            />
           </div>
-          <span className="text-xl font-semibold">CCFLoans</span>
         </div>
-      </header>
+      </section>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 p-4 py-8">
-        <section className="space-y-2">
-          <h1 className="text-2xl font-bold">Apply for a loan</h1>
-          <p className="text-muted-foreground">
-            Complete the form below to apply for a loan from CCFLoans. Each
-            application is reviewed by a person.
-          </p>
-        </section>
+      <section className="w-full mb-4">
+        <div className="mx-auto max-w-6xl px-5 py-12 sm:py-16 lg:px-8">
+          <div className="grid gap-8 lg:grid-cols-2 lg:items-end lg:gap-16">
+            {/* Left: heading */}
+            <div>
+              <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
+                cff loans
+              </h1>
+              <p className="mt-4 sm:mt-6 text-lg sm:text-xl font-light text-slate-900">
+                Capital Crest Finance
+              </p>
+            </div>
 
-        <section
-          aria-labelledby="how-it-works"
-          className="space-y-2 rounded-lg bg-muted p-4"
-        >
-          <h2 id="how-it-works" className="font-semibold">
-            How it works
-          </h2>
-          <ol className="list-decimal space-y-1 pl-5 text-sm">
-            <li>Fill in the form and check your bank details carefully.</li>
-            <li>Tick the consent box and press Submit.</li>
-            <li>
-              We review your application and contact you by phone or email.
-            </li>
-          </ol>
-          <p className="text-sm text-muted-foreground">
-            Submitting an application does not guarantee approval.
-          </p>
-        </section>
+            {/* Right: description + CTA */}
+            <div className="flex flex-col gap-6 sm:gap-8">
+              <p className="text-lg leading-relaxed text-slate-500 sm:text-xl lg:text-2xl">
+                Empowering communities through economic growth and creating
+                opportunities for everyone.
+              </p>
 
-        <ApplicationForm />
-
-        <section
-          id="privacy"
-          aria-labelledby="privacy-heading"
-          className="space-y-2 border-t pt-6 text-sm"
-        >
-          <h2 id="privacy-heading" className="text-lg font-semibold">
-            Privacy notice
-          </h2>
-          <p>
-            <strong>What we collect.</strong> The details you enter in this
-            form, including your bank account details, so we can assess your
-            application and, if it is approved, arrange payment. We never ask
-            for PINs, internet banking passwords, card security codes or
-            one-time codes. Never enter them.
-          </p>
-          <p>
-            <strong>How we use it.</strong> Your application is sent by email to
-            the CCFLoans administrator, who reviews it. We use your information
-            only to assess your application and to contact you about it.
-          </p>
-          <p>
-            <strong>Where it is kept.</strong> This website does not keep a copy
-            of your application. It is held in the administrator’s email and, if
-            you become a client, in CCFLoans’s records. Our email provider,
-            Resend, delivers the message on our behalf.
-          </p>
-          <p>
-            <strong>Your choices.</strong> Providing this information is
-            voluntary. To ask about, correct or delete your information, contact
-            CCFLoans using the contact details you were given.
-          </p>
-        </section>
-      </main>
-
-      <footer className="border-t p-4 text-center text-sm text-muted-foreground">
-        Footer content
-      </footer>
-    </div>
+              <div>
+                <Button
+                  nativeButton={false}
+                  className="w-full px-6 py-6 sm:w-auto"
+                  variant="slide"
+                  render={
+                    <Link
+                      href="/apply-for-loan"
+                      className="flex  text-xl font-semibold"
+                    >
+                      Apply for a Loan <ArrowUpRight className="size-5" />
+                    </Link>
+                  }
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <Footer />
+    </>
   );
 }

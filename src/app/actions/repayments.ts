@@ -87,12 +87,15 @@ export async function recordRepayment(
         .from(transactions)
         .where(eq(transactions.loanId, loan.id));
 
+      // A carried-forward cycle has no disbursement: it starts on its issue date
       const disbursement = rows.find((r) => r.type === "Disbursement");
-      if (!disbursement)
+      if (!disbursement && loan.previousLoanId === null) {
         return fail("No disbursement is recorded for this loan.");
-      if (v.transactionDate < disbursement.transactionDate) {
+      }
+      const earliest = disbursement?.transactionDate ?? loan.issuedAt;
+      if (v.transactionDate < earliest) {
         return fail(
-          `The payment date cannot be before the money was paid out (${formatDate(disbursement.transactionDate)}).`,
+          `The payment date cannot be before the loan ${disbursement ? "was paid out" : "started"} (${formatDate(earliest)}).`,
         );
       }
 

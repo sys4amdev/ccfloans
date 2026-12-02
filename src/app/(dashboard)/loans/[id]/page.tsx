@@ -6,6 +6,7 @@ import { and, asc, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { RepaymentDialog } from "@/components/forms/repayment-form";
+import { CarryForwardSection } from "@/components/carry-forward-section";
 import {
   auditLogs,
   businessBankAccounts,
@@ -61,7 +62,10 @@ function Detail({
 }
 
 const auditLabel = (action: string) => {
-  const s = action.replace(/^[a-z]+\./, "").replace(/_/g, " ");
+  const [group, rest = action] = action.split(".");
+  const s = rest.replace(/_/g, " ");
+  if (group === "carryforward") return `Carry forward ${s}`;
+  if (group === "document") return `Document ${s}`;
   return s.charAt(0).toUpperCase() + s.slice(1);
 };
 
@@ -119,9 +123,9 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
   const repayments = txs.filter((t) => t.type === "Repayment");
   const totalRepaid = sumAmounts(repayments.map((r) => r.amount));
   const hasMoneyOut =
-    loan.status !== "Draft" &&
-    loan.status !== "Approved" &&
-    loan.status !== "Cancelled";
+    loan.status === "Active" ||
+    loan.status === "Overdue" ||
+    loan.status === "Paid";
   const balance = hasMoneyOut
     ? outstandingBalance(loan.totalDue, totalRepaid)
     : null;
@@ -294,7 +298,7 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
           </CardContent>
         </Card>
       </div>
-
+      <CarryForwardSection loan={loan} balance={balance} today={today} />
       <section className="space-y-2">
         <h2 className="text-lg font-semibold">Disbursement Records</h2>
         {disbursements.length === 0 ? (

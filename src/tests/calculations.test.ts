@@ -10,6 +10,7 @@ import {
   sumAmounts,
   allocateRepayment,
   toMoney,
+  carryForwardEligibility,
 } from "@/lib/calculations";
 
 describe("calculateLoan", () => {
@@ -180,5 +181,67 @@ describe("allocateRepayment", () => {
       balanceAfter: "0.00",
       fullyPaid: true,
     });
+  });
+});
+
+// phase 7
+describe("carry-forward calculation", () => {
+  it("matches the example in the specification", () => {
+    expect(calculateLoan("1350.00", "35")).toMatchObject({
+      principal: "1350.00",
+      interestAmount: "472.50",
+      totalDue: "1822.50",
+    });
+  });
+  it("supports a zero-interest extension", () => {
+    expect(calculateLoan("1000.00", "0")).toMatchObject({
+      interestAmount: "0.00",
+      totalDue: "1000.00",
+    });
+  });
+  it("rounds half-up on odd balances", () => {
+    expect(calculateLoan("899.99", "35")).toMatchObject({
+      interestAmount: "315.00", // 314.9965
+      totalDue: "1214.99",
+    });
+  });
+});
+
+describe("carryForwardEligibility", () => {
+  const today = "2026-12-10";
+  it("allows an active loan that is due or overdue with a balance", () => {
+    expect(
+      carryForwardEligibility("Active", "2026-12-04", "1000.00", today),
+    ).toEqual({ ok: true });
+    expect(
+      carryForwardEligibility("Active", "2026-12-10", "0.01", today),
+    ).toEqual({ ok: true });
+    expect(
+      carryForwardEligibility("Overdue", "2026-12-01", "500.00", today),
+    ).toEqual({ ok: true });
+  });
+  it("refuses a loan that is not due yet", () => {
+    expect(
+      carryForwardEligibility("Active", "2026-12-11", "1000.00", today),
+    ).toMatchObject({ ok: false });
+  });
+  it("refuses a loan with no balance", () => {
+    expect(
+      carryForwardEligibility("Active", "2026-12-04", "0.00", today),
+    ).toMatchObject({ ok: false });
+  });
+  it("refuses other statuses", () => {
+    for (const s of [
+      "Draft",
+      "Approved",
+      "Paid",
+      "RolledOver",
+      "Cancelled",
+    ] as const) {
+      expect(
+        carryForwardEligibility(s, "2026-12-04", "1000.00", today),
+        s,
+      ).toMatchObject({ ok: false });
+    }
   });
 });

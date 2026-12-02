@@ -10,6 +10,10 @@ import {
   repaymentSchema,
   approveSchema,
   loanSchema,
+  confirmCfFormSchema,
+  proposeSchema,
+  cancelCfSchema,
+  confirmCfSchema,
 } from "@/lib/validations";
 
 const valid = {
@@ -303,5 +307,62 @@ describe("repayment validation", () => {
   it("needs a valid date and confirmation", () => {
     expect(payOk({ transactionDate: "2026-02-30" })).toBe(false);
     expect(payOk({ confirmed: false })).toBe(false);
+  });
+});
+
+// phase 7: carry forward validation
+describe("carry-forward validation", () => {
+  const propose = {
+    interestRate: "35",
+    durationDays: "14",
+    startDate: "2026-12-10",
+    reason: "Client asked for more time to repay",
+    legalChecked: true,
+  };
+  const pOk = (o: object) =>
+    proposeSchema.safeParse({ ...propose, ...o }).success;
+
+  it("accepts a valid proposal", () => expect(pOk({})).toBe(true));
+  it("allows a 0% rate but needs one", () => {
+    expect(pOk({ interestRate: "0" })).toBe(true);
+    expect(pOk({ interestRate: "" })).toBe(false);
+    expect(pOk({ interestRate: "101" })).toBe(false);
+  });
+  it("needs a real reason, a valid duration and date, and the legal tick", () => {
+    expect(pOk({ reason: "short" })).toBe(false);
+    expect(pOk({ durationDays: "0" })).toBe(false);
+    expect(pOk({ startDate: "2026-02-30" })).toBe(false);
+    expect(pOk({ legalChecked: false })).toBe(false);
+  });
+
+  const confirm = {
+    agreementMethod: "In person",
+    evidenceNote: "Signed copy photographed on 10 Dec",
+    clientAgreed: true,
+    legalChecked: true,
+  };
+  const cOk = (o: object) =>
+    confirmCfFormSchema.safeParse({ ...confirm, ...o }).success;
+
+  it("confirmation needs a method, a note and both ticks", () => {
+    expect(cOk({})).toBe(true);
+    expect(cOk({ agreementMethod: "" })).toBe(false);
+    expect(cOk({ evidenceNote: "ok" })).toBe(false);
+    expect(cOk({ clientAgreed: false })).toBe(false);
+    expect(cOk({ legalChecked: false })).toBe(false);
+  });
+  it("confirmation and cancel need a proposal id", () => {
+    const id = "3f2b8c1e-5d4a-4b6f-9a7e-1c2d3e4f5a6b";
+    expect(
+      confirmCfSchema.safeParse({ ...confirm, proposalId: id }).success,
+    ).toBe(true);
+    expect(confirmCfSchema.safeParse(confirm).success).toBe(false);
+    expect(
+      cancelCfSchema.safeParse({ reason: "Client declined", proposalId: id })
+        .success,
+    ).toBe(true);
+    expect(
+      cancelCfSchema.safeParse({ reason: "Client declined" }).success,
+    ).toBe(false);
   });
 });

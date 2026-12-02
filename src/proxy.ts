@@ -1,7 +1,7 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
 import { NextRequest } from "next/server";
 
-const publicRoutes = ["/", "/sign-in", "/contact"];
+const publicRoutes = ["/", "/sign-in", "/apply-for-loan"];
 
 const isPublicRoute = (pathname: string) => {
   return (

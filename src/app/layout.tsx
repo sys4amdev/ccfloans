@@ -1,28 +1,18 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Inter, Raleway } from "next/font/google";
+import { Outfit } from "next/font/google";
 import "./globals.css";
-import { cn } from "@/lib/utils";
 import { ClerkProvider } from "@clerk/nextjs";
+import Header from "@/components/config/header";
+import Footer from "@/components/config/footer";
 
-const ralewayHeading = Raleway({
+const outfit = Outfit({
   subsets: ["latin"],
-  variable: "--font-heading",
-});
-
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  variable: "--font-body",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "CCFloans",
+  title: "CCF Loans",
   description: "Personal Loan Application",
 };
 
@@ -33,19 +23,10 @@ export default function RootLayout({
 }) {
   return (
     <ClerkProvider>
-      <html
-        lang="en"
-        className={cn(
-          "h-full",
-          "antialiased",
-          geistSans.variable,
-          geistMono.variable,
-          "font-sans",
-          inter.variable,
-          ralewayHeading.variable,
-        )}
-      >
-        <body className="min-h-full flex flex-col">{children}</body>
+      <html lang="en" className={outfit.variable}>
+        <body className="min-h-screen flex flex-col font-sans antialiased">
+          <main className="flex-1">{children}</main>
+        </body>
       </html>
     </ClerkProvider>
   );
