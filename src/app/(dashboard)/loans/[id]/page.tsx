@@ -45,6 +45,7 @@ import {
 } from "@/components/ui/table";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EmailSection } from "@/components/email-section";
 
 function Detail({
   label,
@@ -66,6 +67,7 @@ const auditLabel = (action: string) => {
   const s = rest.replace(/_/g, " ");
   if (group === "carryforward") return `Carry forward ${s}`;
   if (group === "document") return `Document ${s}`;
+  if (group === "email") return `Email ${s}`;
   return s.charAt(0).toUpperCase() + s.slice(1);
 };
 
@@ -384,6 +386,8 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
           </Table>
         )}
       </section>
+
+      <EmailSection loan={loan} />
 
       <section className="space-y-2">
         <h2 className="text-lg font-semibold">Audit History</h2>

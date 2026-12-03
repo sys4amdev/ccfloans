@@ -22,6 +22,7 @@ import {
   ArchiveClientButton,
   RevealAccountNumber,
 } from "@/components/client-actions";
+import { EmailHistory } from "@/components/email-history";
 import { ClientFormDialog } from "@/components/forms/client-form";
 import { StatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
@@ -353,6 +354,10 @@ async function ClientProfile({ params }: { params: Promise<{ id: string }> }) {
             </TableBody>
           </Table>
         )}
+      </section>
+      <section className="space-y-2">
+        <h2 className="text-lg font-semibold">Email History</h2>
+        <EmailHistory clientId={client.id} />
       </section>
     </div>
   );

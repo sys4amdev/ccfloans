@@ -1,3 +1,5 @@
+// src/lib/calculations.ts
+
 import Decimal from "decimal.js";
 import type { loanStatuses } from "@/lib/db/schema";
 
@@ -167,4 +169,9 @@ export function carryForwardEligibility(
     return { ok: false, reason: "This loan is not due yet." };
   }
   return { ok: true };
+}
+
+// phase 8
+export function isPositiveAmount(value: string): boolean {
+  return new D(value).gt(0);
 }

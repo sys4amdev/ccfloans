@@ -1,3 +1,5 @@
+// src/tests/validations.test.ts
+
 import { describe, expect, it } from "vitest";
 import {
   accountEditSchema,
@@ -14,6 +16,8 @@ import {
   proposeSchema,
   cancelCfSchema,
   confirmCfSchema,
+  sendEmailSchema,
+  emailPreviewSchema,
 } from "@/lib/validations";
 
 const valid = {
@@ -364,5 +368,52 @@ describe("carry-forward validation", () => {
     expect(
       cancelCfSchema.safeParse({ reason: "Client declined" }).success,
     ).toBe(false);
+  });
+});
+
+// phase 8
+describe("email request validation", () => {
+  const id = "3f2b8c1e-5d4a-4b6f-9a7e-1c2d3e4f5a6b";
+  it("accepts a valid preview request", () => {
+    expect(
+      emailPreviewSchema.safeParse({
+        type: "Loan Confirmation",
+        transactionId: "",
+      }).success,
+    ).toBe(true);
+    expect(
+      emailPreviewSchema.safeParse({
+        type: "Repayment Receipt",
+        transactionId: id,
+      }).success,
+    ).toBe(true);
+  });
+  it("rejects an unknown email type or bad payment id", () => {
+    expect(
+      emailPreviewSchema.safeParse({ type: "Newsletter", transactionId: "" })
+        .success,
+    ).toBe(false);
+    expect(
+      emailPreviewSchema.safeParse({
+        type: "Repayment Receipt",
+        transactionId: "abc",
+      }).success,
+    ).toBe(false);
+  });
+  it("sending needs an attempt id and confirmation", () => {
+    const ok = {
+      type: "Due Date Reminder",
+      transactionId: "",
+      attemptId: id,
+      allowResend: false,
+      confirmed: true,
+    };
+    expect(sendEmailSchema.safeParse(ok).success).toBe(true);
+    expect(sendEmailSchema.safeParse({ ...ok, confirmed: false }).success).toBe(
+      false,
+    );
+    expect(sendEmailSchema.safeParse({ ...ok, attemptId: "x" }).success).toBe(
+      false,
+    );
   });
 });

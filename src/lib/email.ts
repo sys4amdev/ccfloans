@@ -96,3 +96,51 @@ export async function sendApplicationEmail(
     return { ok: false };
   }
 }
+
+// phase 8
+export type ProviderResult =
+  | { ok: true; id: string }
+  | { ok: false; uncertain: boolean; errorName: string };
+
+/** Sends one email from the admin system. `uncertain` means we could not tell whether it left. */
+export async function sendAdminEmail(m: {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+  replyTo?: string;
+  idempotencyKey: string;
+}): Promise<ProviderResult> {
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.EMAIL_FROM;
+  if (!apiKey || !from) {
+    console.error("Email is not configured");
+    return { ok: false, uncertain: false, errorName: "not_configured" };
+  }
+  try {
+    const resend = new Resend(apiKey);
+    const { data, error } = await resend.emails.send(
+      {
+        from,
+        to: m.to,
+        replyTo: m.replyTo || undefined,
+        subject: m.subject,
+        html: m.html,
+        text: m.text,
+      },
+      { idempotencyKey: m.idempotencyKey },
+    );
+    if (error || !data?.id) {
+      console.error("Email rejected:", error?.name ?? "no id returned");
+      return {
+        ok: false,
+        uncertain: false,
+        errorName: error?.name ?? "no_id_returned",
+      };
+    }
+    return { ok: true, id: data.id };
+  } catch {
+    console.error("Email request failed");
+    return { ok: false, uncertain: true, errorName: "request_failed" };
+  }
+}

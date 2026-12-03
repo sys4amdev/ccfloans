@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { isValidDate } from "@/lib/calculations";
+import { emailTypes } from "@/lib/email-templates";
 
 // phase 3:
 
@@ -52,6 +53,29 @@ export const applicationSchema = z.object({
   consent: z.boolean().refine((v) => v === true, "You must agree to continue"),
   hp: z.string().optional(), // honeypot
 });
+export const existingApplicationSchema = z.object({
+  fullName: z
+    .string()
+    .trim()
+    .min(2, "Enter your full name")
+    .max(100, "Please keep this under 100 characters"),
+
+  accountNumber: z
+    .string()
+    .trim()
+    .regex(ACCOUNT_NUMBER, "Enter your account number (digits only)"),
+
+  amountRequested: z
+    .string()
+    .trim()
+    .regex(AMOUNT, "Enter an amount in kina, e.g. 500 or 500.50")
+    .refine((v) => /[1-9]/.test(v), "Amount must be more than zero"),
+  preferredDuration: optionalText(50),
+
+  notes: optionalText(1000),
+  consent: z.boolean().refine((v) => v === true, "You must agree to continue"),
+  hp: z.string().optional(), // honeypot
+});
 
 export const applicationServerSchema = applicationSchema.extend({
   submissionId: z.uuid(),
@@ -60,7 +84,11 @@ export const applicationServerSchema = applicationSchema.extend({
 const validDate = z.string().refine(isValidDate, "Enter a valid date");
 
 export type ApplicationFormValues = z.infer<typeof applicationSchema>;
+export type existingApplicationFormValues = z.infer<
+  typeof existingApplicationSchema
+>;
 export type ApplicationData = Omit<ApplicationFormValues, "hp">;
+export type existingApplicationData = Omit<existingApplicationFormValues, "hp">;
 
 // Phase 4.
 export const clientSchema = applicationSchema
@@ -294,3 +322,22 @@ export const confirmCfSchema = confirmCfFormSchema.extend({
   proposalId: z.uuid(),
 });
 export const cancelCfSchema = cancelSchema.extend({ proposalId: z.uuid() });
+
+// phase 8
+const optionalUuid = z
+  .string()
+  .refine(
+    (v) => v === "" || z.uuid().safeParse(v).success,
+    "Invalid selection",
+  );
+
+export const emailPreviewSchema = z.object({
+  type: z.enum(emailTypes, { error: "Select an email" }),
+  transactionId: optionalUuid,
+});
+
+export const sendEmailSchema = emailPreviewSchema.extend({
+  attemptId: z.uuid(),
+  allowResend: z.boolean(),
+  confirmed: z.boolean().refine((v) => v === true, "Tick the box to confirm"),
+});
