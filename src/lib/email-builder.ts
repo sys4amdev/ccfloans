@@ -1,7 +1,7 @@
 // src/lib/email-builder.ts
 
 import "server-only";
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, and } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { clients, loans, transactions } from "@/lib/db/schema";
@@ -14,6 +14,7 @@ import {
   type EmailContext,
   type EmailType,
 } from "@/lib/email-templates";
+import { notReversed } from "@/lib/transactions";
 
 type Loan = typeof loans.$inferSelect;
 
@@ -33,7 +34,7 @@ export async function getEmailFacts(loan: Loan) {
   const txs = await db
     .select()
     .from(transactions)
-    .where(eq(transactions.loanId, loan.id))
+    .where(and(eq(transactions.loanId, loan.id), notReversed))
     .orderBy(asc(transactions.createdAt));
   const repayments = txs.filter((t) => t.type === "Repayment");
   const repaid = sumAmounts(repayments.map((r) => r.amount));

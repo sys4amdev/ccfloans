@@ -289,15 +289,15 @@ export function DisbursementDialog({
     >
       <DialogTrigger
         render={
-          <Button>
-            <Banknote aria-hidden /> Record Disbursement
+          <Button variant="slide">
+            <Banknote aria-hidden /> Record Payout
           </Button>
         }
       />
 
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Record Disbursement</DialogTitle>
+          <DialogTitle>Record Payout</DialogTitle>
           <DialogDescription>
             Record the money actually paid out to the client: {amountLabel}.
             This system does not send money.

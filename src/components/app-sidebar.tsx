@@ -3,8 +3,10 @@ import { UserButton } from "@clerk/nextjs";
 import {
   Banknote,
   FileText,
+  HomeIcon,
   LayoutDashboard,
   Plus,
+  Settings2,
   Users,
   Wallet,
 } from "lucide-react";
@@ -27,6 +29,7 @@ const items = [
   { title: "New Loan", href: "/new-loan", icon: Plus },
   { title: "Repayments", href: "/repayments", icon: Wallet },
   { title: "Reports", href: "/reports", icon: FileText },
+  { title: "Setup", href: "/setup", icon: Settings2 },
 ];
 
 export function AppSidebar() {
@@ -34,14 +37,14 @@ export function AppSidebar() {
     <Sidebar collapsible="icon" className="py-6 bg-slate-300">
       <SidebarHeader className="bg-slate-300 font-black text-emerald-800">
         {/* Show a short logo/icon when collapsed */}
-        <span className="hidden text-center text-lg group-data-[collapsible=icon]:block">
-          ccfl..
+        <span className="hidden text-center  group-data-[collapsible=icon]:block">
+          <HomeIcon />
         </span>
 
         {/* Hide full brand title and subtitle when collapsed to icon mode */}
-        <div className="text-2xl sm:text-4xl group-data-[collapsible=icon]:hidden">
+        <div className="text-xl sm:text-2xl group-data-[collapsible=icon]:hidden">
           ccfloans
-          <p className="text-xl font-extralight">Capital Crest Finance</p>
+          <p className="text-lg font-extralight">Capital Crest Finance</p>
         </div>
       </SidebarHeader>
 
@@ -56,7 +59,7 @@ export function AppSidebar() {
                     render={
                       <Link href={item.href}>
                         <item.icon className="shrink-0 text-emerald-800" />
-                        <span className="text-lg">{item.title}</span>
+                        <span className="text-sm">{item.title}</span>
                       </Link>
                     }
                   />

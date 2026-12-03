@@ -9,6 +9,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { auditLogs, documents, loans, transactions } from "@/lib/db/schema";
 import { requireAdmin } from "@/lib/auth";
+import { notReversed } from "@/lib/transactions";
 import {
   addDays,
   calculateLoan,
@@ -73,7 +74,11 @@ async function readBalance(tx: Tx, loan: { id: string; totalDue: string }) {
     .select({ amount: transactions.amount })
     .from(transactions)
     .where(
-      and(eq(transactions.loanId, loan.id), eq(transactions.type, "Repayment")),
+      and(
+        eq(transactions.loanId, loan.id),
+        eq(transactions.type, "Repayment"),
+        notReversed,
+      ),
     );
   return outstandingBalance(
     loan.totalDue,

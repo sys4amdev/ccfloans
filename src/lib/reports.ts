@@ -16,6 +16,7 @@ import {
 } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { auditLogs, clients, loans, transactions } from "@/lib/db/schema";
+import { notReversed } from "@/lib/transactions";
 import {
   compareMoney,
   daysBetween,
@@ -53,6 +54,7 @@ async function repaidByLoan(ids: string[]): Promise<Map<string, string>> {
       and(
         eq(transactions.type, "Repayment"),
         inArray(transactions.loanId, ids),
+        notReversed,
       ),
     )
     .groupBy(transactions.loanId);
@@ -69,7 +71,7 @@ async function sumTx(
       n: count(),
     })
     .from(transactions)
-    .where(where);
+    .where(and(where, notReversed));
   return { total: toMoney(r.total), n: r.n };
 }
 
@@ -148,7 +150,7 @@ export async function getDashboard(today: string) {
         .from(transactions)
         .innerJoin(loans, eq(transactions.loanId, loans.id))
         .innerJoin(clients, eq(loans.clientId, clients.id))
-        .where(eq(transactions.type, "Repayment"))
+        .where(and(eq(transactions.type, "Repayment"), notReversed))
         .orderBy(
           desc(transactions.transactionDate),
           desc(transactions.createdAt),
@@ -269,6 +271,7 @@ function txWhere(
 ): SQL | undefined {
   return and(
     eq(transactions.type, type),
+    notReversed,
     gte(transactions.transactionDate, range.from),
     lte(transactions.transactionDate, range.to),
     method ? eq(transactions.paymentMethod, method) : undefined,

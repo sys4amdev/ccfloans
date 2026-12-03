@@ -341,3 +341,13 @@ export const sendEmailSchema = emailPreviewSchema.extend({
   allowResend: z.boolean(),
   confirmed: z.boolean().refine((v) => v === true, "Tick the box to confirm"),
 });
+
+// phase 11b
+export const reverseRepaymentSchema = z.object({
+  reason: z
+    .string()
+    .trim()
+    .min(5, "Explain why (at least 5 characters)")
+    .max(500, "Please keep this under 500 characters"),
+  confirmed: z.boolean().refine((v) => v === true, "Tick the box to confirm"),
+});

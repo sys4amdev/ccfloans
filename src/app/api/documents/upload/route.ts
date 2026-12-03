@@ -103,11 +103,13 @@ export async function POST(request: Request) {
         loanId: loans.id,
         clientId: loans.clientId,
         status: loans.status,
+        reversedAt: transactions.reversedAt,
       })
       .from(transactions)
       .innerJoin(loans, eq(transactions.loanId, loans.id))
       .where(eq(transactions.id, f.transactionId));
     if (!row) return reply("Payment not found.", 404);
+    if (row.reversedAt) return reply("This payment has been reversed.", 400);
     t = {
       clientId: row.clientId,
       loanId: row.loanId,

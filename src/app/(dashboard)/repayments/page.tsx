@@ -10,6 +10,7 @@ import {
   transactions,
 } from "@/lib/db/schema";
 import { requireAdmin } from "@/lib/auth";
+import { notReversed } from "@/lib/transactions";
 import {
   displayStatus,
   outstandingBalance,
@@ -98,7 +99,7 @@ async function Repayments({
           transactionDate: transactions.transactionDate,
         })
         .from(transactions)
-        .where(inArray(transactions.loanId, loanIds))
+        .where(and(inArray(transactions.loanId, loanIds), notReversed))
     : [];
 
   const business = await db
@@ -133,7 +134,7 @@ async function Repayments({
     .from(transactions)
     .innerJoin(loans, eq(transactions.loanId, loans.id))
     .innerJoin(clients, eq(loans.clientId, clients.id))
-    .where(eq(transactions.type, "Repayment"))
+    .where(and(eq(transactions.type, "Repayment"), notReversed))
     .orderBy(desc(transactions.transactionDate), desc(transactions.createdAt))
     .limit(15);
 
@@ -150,7 +151,9 @@ async function Repayments({
             placeholder="Search by client name or phone"
             aria-label="Search open loans"
           />
-          <Button type="submit">Search</Button>
+          <Button variant="secondary" type="submit">
+            Search
+          </Button>
         </form>
         {q && (
           <Link href="/repayments" className="text-sm underline">

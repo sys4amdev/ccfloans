@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
-import { Loader2 } from "lucide-react";
+import { Landmark, Loader2 } from "lucide-react";
 import { createLoan } from "@/app/actions/loans";
 import {
   addDays,
@@ -21,7 +21,13 @@ import { formatDate, formatKina } from "@/lib/utils";
 import { Field } from "@/components/forms/application-form";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -30,6 +36,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Separator } from "../ui/separator";
 
 type LoanFormValues = z.infer<typeof loanSchema>;
 
@@ -110,117 +117,222 @@ export function LoanForm({
         </Alert>
       )}
 
-      <Field id="clientId" label="Client" error={errors.clientId?.message}>
-        <Controller
-          control={control}
-          name="clientId"
-          render={({ field }) => (
-            <Select value={field.value} onValueChange={field.onChange}>
-              <SelectTrigger
-                id="clientId"
-                className="w-full"
-                aria-invalid={!!errors.clientId}
-              >
-                <SelectValue placeholder="Select a client" />
-              </SelectTrigger>
-              <SelectContent>
-                {clients.map((c) => (
-                  <SelectItem key={c.id} value={c.id}>
-                    {c.fullName} — {c.phone}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-        />
-      </Field>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
+        {/* Loan Details */}
+        <div className="lg:col-span-3">
+          <Card>
+            <CardHeader>
+              <CardTitle>Loan Information</CardTitle>
+              <CardDescription>
+                Enter the client and loan details to create a new loan
+                application.
+              </CardDescription>
+            </CardHeader>
 
-      <Field
-        id="principalAmount"
-        label="Principal Amount (K)"
-        error={errors.principalAmount?.message}
-      >
-        <Input
-          inputMode="decimal"
-          autoComplete="off"
-          placeholder="1000"
-          {...reg("principalAmount")}
-        />
-      </Field>
-      <Field
-        id="interestRate"
-        label="Interest Rate (%)"
-        error={errors.interestRate?.message}
-      >
-        <Input
-          inputMode="decimal"
-          autoComplete="off"
-          {...reg("interestRate")}
-        />
-      </Field>
-      <Field
-        id="durationDays"
-        label="Loan Duration (days)"
-        error={errors.durationDays?.message}
-      >
-        <Input
-          inputMode="numeric"
-          autoComplete="off"
-          {...reg("durationDays")}
-        />
-      </Field>
-      <Field id="issuedAt" label="Issue Date" error={errors.issuedAt?.message}>
-        <Input type="date" {...reg("issuedAt")} />
-      </Field>
+            <CardContent>
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                {/* Client */}
+                <div className="sm:col-span-2">
+                  <Field
+                    id="clientId"
+                    label="Client"
+                    error={errors.clientId?.message}
+                  >
+                    <Controller
+                      control={control}
+                      name="clientId"
+                      render={({ field }) => (
+                        <Select
+                          value={field.value}
+                          onValueChange={field.onChange}
+                        >
+                          <SelectTrigger
+                            id="clientId"
+                            className="w-full"
+                            aria-invalid={!!errors.clientId}
+                          >
+                            <SelectValue placeholder="Select a client" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {clients.map((c) => (
+                              <SelectItem key={c.id} value={c.id}>
+                                {c.fullName} — {c.phone}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                    />
+                  </Field>
+                </div>
 
-      <Card aria-live="polite">
-        <CardHeader>
-          <CardTitle>Calculation Preview</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {preview ? (
-            <dl className="grid grid-cols-2 gap-y-1">
-              <dt className="text-muted-foreground">Money Lent</dt>
-              <dd>{formatKina(preview.principal)}</dd>
-              <dt className="text-muted-foreground">
-                Interest ({preview.interestRate}%)
-              </dt>
-              <dd>{formatKina(preview.interestAmount)}</dd>
-              <dt className="font-semibold">Total Due</dt>
-              <dd className="font-semibold">{formatKina(preview.totalDue)}</dd>
-              <dt className="text-muted-foreground">Loan Due Date</dt>
-              <dd>{formatDate(preview.dueAt)}</dd>
-            </dl>
-          ) : (
-            <p className="text-muted-foreground">
-              Enter a valid amount, rate, duration and date to see the
-              calculation.
-            </p>
-          )}
-        </CardContent>
-      </Card>
+                {/* Principal */}
+                <Field
+                  id="principalAmount"
+                  label="Principal Amount (K)"
+                  error={errors.principalAmount?.message}
+                >
+                  <Input
+                    inputMode="decimal"
+                    autoComplete="off"
+                    placeholder="1000.00"
+                    {...reg("principalAmount")}
+                  />
+                </Field>
 
-      <p className="text-sm text-muted-foreground">
-        The loan is saved as a Draft. You approve it, and record the actual
-        payout, on the next screen. The figures above are recalculated and
-        checked on the server when you save.
-      </p>
+                {/* Interest */}
+                <Field
+                  id="interestRate"
+                  label="Interest Rate (%)"
+                  error={errors.interestRate?.message}
+                >
+                  <Input
+                    inputMode="decimal"
+                    autoComplete="off"
+                    placeholder="10"
+                    {...reg("interestRate")}
+                  />
+                </Field>
 
-      <div className="flex flex-wrap gap-3">
-        <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? (
-            <>
-              <Loader2 className="animate-spin" aria-hidden /> Saving…
-            </>
-          ) : (
-            "Save as Draft"
-          )}
-        </Button>
-        <Button
-          nativeButton={false}
-          variant="outline"
-          render={<Link href="/loans">Cancel</Link>}
-        />
+                {/* Duration */}
+                <Field
+                  id="durationDays"
+                  label="Loan Duration (Days)"
+                  error={errors.durationDays?.message}
+                >
+                  <Input
+                    inputMode="numeric"
+                    autoComplete="off"
+                    placeholder="30"
+                    {...reg("durationDays")}
+                  />
+                </Field>
+
+                {/* Issue Date */}
+                <Field
+                  id="issuedAt"
+                  label="Issue Date"
+                  error={errors.issuedAt?.message}
+                >
+                  <Input type="date" {...reg("issuedAt")} />
+                </Field>
+              </div>
+
+              {/* Information */}
+              <div className="mt-6 rounded-lg border bg-muted/40 p-4">
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  This loan will initially be saved as a Draft. You can review
+                  and approve it before recording the actual payout. All loan
+                  calculations are validated again on the server.
+                </p>
+              </div>
+
+              {/* Actions */}
+              <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                <Button
+                  nativeButton={false}
+                  variant="outline"
+                  render={<Link href="/loans">Cancel</Link>}
+                />
+
+                <Button variant="slide" type="submit" disabled={isSubmitting}>
+                  {isSubmitting ? (
+                    <>
+                      <Loader2
+                        className="mr-2 size-4 animate-spin"
+                        aria-hidden
+                      />
+                      Saving...
+                    </>
+                  ) : (
+                    "Save as Draft"
+                  )}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Calculation Preview */}
+        <div className="lg:col-span-2">
+          <Card className="lg:sticky lg:top-6">
+            <CardHeader>
+              <CardTitle>Calculation Preview</CardTitle>
+              <CardDescription>
+                Estimated loan repayment breakdown.
+              </CardDescription>
+            </CardHeader>
+
+            <CardContent>
+              {preview ? (
+                <div className="space-y-5">
+                  <div className="rounded-xl bg-primary/5 p-5">
+                    <p className="text-sm text-muted-foreground">
+                      Total Amount Due
+                    </p>
+                    <p className="mt-2 text-3xl font-bold tracking-tight">
+                      {formatKina(preview.totalDue)}
+                    </p>
+                  </div>
+
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-sm text-muted-foreground">
+                        Money Lent
+                      </span>
+                      <span className="font-medium">
+                        {formatKina(preview.principal)}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-sm text-muted-foreground">
+                        Interest ({preview.interestRate}%)
+                      </span>
+                      <span className="font-medium">
+                        {formatKina(preview.interestAmount)}
+                      </span>
+                    </div>
+
+                    <Separator />
+
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="font-semibold">Total Due</span>
+                      <span className="text-lg font-bold">
+                        {formatKina(preview.totalDue)}
+                      </span>
+                    </div>
+
+                    <div className="rounded-lg border p-4">
+                      <p className="text-sm text-muted-foreground">
+                        Expected Repayment Date
+                      </p>
+                      <p className="mt-1 font-semibold">
+                        {formatDate(preview.dueAt)}
+                      </p>
+                    </div>
+                  </div>
+
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    This is an estimated calculation. The final figures are
+                    determined and verified by the server.
+                  </p>
+                </div>
+              ) : (
+                <div className="flex min-h-52 flex-col items-center justify-center text-center">
+                  <div className="mb-3 rounded-full bg-muted p-4">
+                    <Landmark className="size-7 text-muted-foreground" />
+                  </div>
+                  <p className="font-medium">No calculation yet</p>
+                  <p className="mt-1 max-w-56 text-sm text-muted-foreground">
+                    Enter a valid amount, interest rate, duration and issue date
+                    to see your repayment breakdown.
+                  </p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </form>
   );

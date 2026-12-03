@@ -1,6 +1,6 @@
 {
-  "id": "72bf6e4d-e7f0-4448-a0bd-519128feb224",
-  "prevId": "3fb675c8-1044-486d-ba6e-2b5ab902842e",
+  "id": "e1433cc8-57bb-4469-8b81-d1f4fc5070d7",
+  "prevId": "427f2b3c-9262-4e97-904b-5bb1b2be903e",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -1014,6 +1014,24 @@
           "primaryKey": false,
           "notNull": true
         },
+        "reversed_at": {
+          "name": "reversed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reversed_by": {
+          "name": "reversed_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reversal_reason": {
+          "name": "reversal_reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -1160,6 +1178,10 @@
         "transactions_bank_account_check": {
           "name": "transactions_bank_account_check",
           "value": "(\n        (\n          \"transactions\".\"payment_method\" = 'Cash'\n          AND \"transactions\".\"client_account_id\" IS NULL\n          AND \"transactions\".\"business_bank_account_id\" IS NULL\n        )\n        OR\n        (\n          \"transactions\".\"payment_method\" = 'Bank Transfer'\n          AND \"transactions\".\"business_bank_account_id\" IS NOT NULL\n        )\n      )"
+        },
+        "transactions_reversal_check": {
+          "name": "transactions_reversal_check",
+          "value": "(\n        (\"transactions\".\"reversed_at\" IS NULL AND \"transactions\".\"reversed_by\" IS NULL AND \"transactions\".\"reversal_reason\" IS NULL)\n        OR\n        (\"transactions\".\"reversed_at\" IS NOT NULL AND \"transactions\".\"reversed_by\" IS NOT NULL\n         AND \"transactions\".\"reversal_reason\" IS NOT NULL AND \"transactions\".\"type\" = 'Repayment')\n      )"
         }
       },
       "isRLSEnabled": true

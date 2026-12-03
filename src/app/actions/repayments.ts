@@ -2,7 +2,7 @@
 
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -17,11 +17,14 @@ import { requireAdmin } from "@/lib/auth";
 import {
   allocateRepayment,
   canTransition,
+  outstandingBalance,
+  reversalCheck,
   sumAmounts,
   todayPng,
   toMoney,
 } from "@/lib/calculations";
-import { repaymentSchema } from "@/lib/validations";
+import { notReversed } from "@/lib/transactions";
+import { repaymentSchema, reverseRepaymentSchema } from "@/lib/validations";
 import { formatDate, formatKina } from "@/lib/utils";
 
 export type RepaymentResult =
@@ -83,6 +86,7 @@ export async function recordRepayment(
           referenceNumber: transactions.referenceNumber,
           transactionDate: transactions.transactionDate,
           createdAt: transactions.createdAt,
+          reversedAt: transactions.reversedAt,
         })
         .from(transactions)
         .where(eq(transactions.loanId, loan.id));
@@ -99,7 +103,10 @@ export async function recordRepayment(
         );
       }
 
-      const repayments = rows.filter((r) => r.type === "Repayment");
+      // Reversed payments are ignored: they do not count and cannot block a corrected re-entry
+      const repayments = rows.filter(
+        (r) => r.type === "Repayment" && r.reversedAt === null,
+      );
 
       // Duplicate: the same payment recorded in the last 2 minutes
       const since = Date.now() - 2 * 60 * 1000;
@@ -230,5 +237,142 @@ export async function recordRepayment(
   } catch {
     console.error("recordRepayment failed");
     return fail("Could not record the payment. Please try again.");
+  }
+}
+
+// phase 11b
+export type ReverseResult =
+  | { ok: true; reopened: boolean }
+  | { ok: false; error: string };
+
+type ReverseTx =
+  | { ok: true; loanId: string; clientId: string; reopened: boolean }
+  | { ok: false; error: string };
+
+/**
+ * Reverses a recorded repayment. The row is kept, marked with who, when and why,
+ * and no longer counts. A Paid loan goes back to Active. Nothing is ever deleted or edited.
+ */
+export async function reverseRepayment(
+  transactionId: unknown,
+  input: unknown,
+): Promise<ReverseResult> {
+  const adminId = await requireAdmin();
+
+  const id = z.uuid().safeParse(transactionId);
+  const parsed = reverseRepaymentSchema.safeParse(input);
+  if (!id.success || !parsed.success)
+    return fail("Please check the form and try again.");
+
+  try {
+    const result = await db.transaction(async (tx): Promise<ReverseTx> => {
+      const [found] = await tx
+        .select({ loanId: transactions.loanId })
+        .from(transactions)
+        .where(eq(transactions.id, id.data));
+      if (!found) return fail("Payment not found.");
+
+      // Lock the loan, so this cannot overlap with a new payment or a carry-forward
+      const [loan] = await tx
+        .select()
+        .from(loans)
+        .where(eq(loans.id, found.loanId))
+        .for("update");
+      if (!loan) return fail("Loan not found.");
+
+      const [txn] = await tx
+        .select()
+        .from(transactions)
+        .where(eq(transactions.id, id.data));
+      if (!txn) return fail("Payment not found.");
+
+      const check = reversalCheck({
+        loanStatus: loan.status,
+        txType: txn.type,
+        alreadyReversed: txn.reversedAt !== null,
+      });
+      if (!check.ok) return fail(check.reason);
+
+      const live = await tx
+        .select({ id: transactions.id, amount: transactions.amount })
+        .from(transactions)
+        .where(
+          and(
+            eq(transactions.loanId, loan.id),
+            eq(transactions.type, "Repayment"),
+            notReversed,
+          ),
+        );
+      const balanceBefore = outstandingBalance(
+        loan.totalDue,
+        sumAmounts(live.map((r) => r.amount)),
+      );
+      const balanceAfter = outstandingBalance(
+        loan.totalDue,
+        sumAmounts(live.filter((r) => r.id !== txn.id).map((r) => r.amount)),
+      );
+
+      const [updated] = await tx
+        .update(transactions)
+        .set({
+          reversedAt: new Date(),
+          reversedBy: adminId,
+          reversalReason: parsed.data.reason,
+        })
+        .where(and(eq(transactions.id, txn.id), notReversed))
+        .returning({ id: transactions.id });
+      if (!updated) return fail("This payment has already been reversed.");
+
+      const reopened = loan.status === "Paid";
+
+      await tx.insert(auditLogs).values({
+        entityType: "loan",
+        entityId: loan.id,
+        action: "loan.repayment_reversed",
+        newValues: {
+          transactionId: txn.id,
+          amount: txn.amount,
+          paymentMethod: txn.paymentMethod,
+          transactionDate: txn.transactionDate,
+          referenceNumber: txn.referenceNumber,
+          balanceBefore,
+          balanceAfter,
+        },
+        reason: parsed.data.reason,
+        performedBy: adminId,
+      });
+
+      if (reopened) {
+        await tx
+          .update(loans)
+          .set({ status: "Active", completedAt: null })
+          .where(eq(loans.id, loan.id));
+        await tx.insert(auditLogs).values({
+          entityType: "loan",
+          entityId: loan.id,
+          action: "loan.reopened",
+          oldValues: { status: "Paid" },
+          newValues: { status: "Active", balance: balanceAfter },
+          reason:
+            "A payment was reversed, so the loan has an outstanding balance again.",
+          performedBy: adminId,
+        });
+      }
+
+      return { ok: true, loanId: loan.id, clientId: loan.clientId, reopened };
+    });
+
+    if (!result.ok) return result;
+
+    revalidatePath("/repayments");
+    revalidatePath("/loans");
+    revalidatePath(`/loans/${result.loanId}`);
+    revalidatePath(`/clients/${result.clientId}`);
+    revalidatePath("/dashboard");
+    revalidatePath("/reports");
+    return { ok: true, reopened: result.reopened };
+  } catch {
+    console.error("reverseRepayment failed");
+    return fail("Could not reverse the payment. Please try again.");
   }
 }

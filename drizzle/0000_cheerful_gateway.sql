@@ -115,6 +115,9 @@ CREATE TABLE "transactions" (
 	"transaction_date" date NOT NULL,
 	"notes" text,
 	"recorded_by" text NOT NULL,
+	"reversed_at" timestamp with time zone,
+	"reversed_by" text,
+	"reversal_reason" text,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "transactions_type_check" CHECK ("transactions"."type" in ('Disbursement', 'Repayment')),
 	CONSTRAINT "transactions_method_check" CHECK ("transactions"."payment_method" in ('Cash', 'Bank Transfer')),
@@ -130,6 +133,12 @@ CREATE TABLE "transactions" (
           "transactions"."payment_method" = 'Bank Transfer'
           AND "transactions"."business_bank_account_id" IS NOT NULL
         )
+      )),
+	CONSTRAINT "transactions_reversal_check" CHECK ((
+        ("transactions"."reversed_at" IS NULL AND "transactions"."reversed_by" IS NULL AND "transactions"."reversal_reason" IS NULL)
+        OR
+        ("transactions"."reversed_at" IS NOT NULL AND "transactions"."reversed_by" IS NOT NULL
+         AND "transactions"."reversal_reason" IS NOT NULL AND "transactions"."type" = 'Repayment')
       ))
 );
 --> statement-breakpoint

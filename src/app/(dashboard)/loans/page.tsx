@@ -109,6 +109,7 @@ async function Loans({
         <h1 className="text-2xl font-bold">Loans</h1>
         <Button
           nativeButton={false}
+          variant="slide"
           render={<Link href="/new-loan">New Loan</Link>}
         />
       </div>
@@ -119,7 +120,7 @@ async function Loans({
             key={f}
             size="sm"
             nativeButton={false}
-            variant={f === filter ? "default" : "outline"}
+            variant={f === filter ? "slide" : "outline"}
             render={
               <Link
                 href={href(f)}

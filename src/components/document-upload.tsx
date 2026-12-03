@@ -226,7 +226,7 @@ export function DocumentUploadForm({
         )}
       </div>
 
-      <Button type="submit" disabled={busy}>
+      <Button variant="slide" type="submit" disabled={busy}>
         {busy ? (
           <>
             <Loader2 className="animate-spin" aria-hidden /> Uploading…

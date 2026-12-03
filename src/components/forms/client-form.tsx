@@ -172,7 +172,7 @@ export function ClientFormDialog(
               <Pencil aria-hidden /> Edit
             </Button>
           ) : (
-            <Button>
+            <Button variant="slide">
               <Plus aria-hidden /> Register Client
             </Button>
           )
@@ -320,7 +320,12 @@ export function ClientFormDialog(
             </fieldset>
           )}
 
-          <Button type="submit" className="w-full" disabled={saving}>
+          <Button
+            variant="slide"
+            type="submit"
+            className="w-full"
+            disabled={saving}
+          >
             {saving ? (
               <>
                 <Loader2 className="animate-spin" aria-hidden /> Saving…

@@ -350,6 +350,9 @@ export const transactions = pgTable(
     notes: text("notes"),
 
     recordedBy: text("recorded_by").notNull(),
+    reversedAt: timestamp("reversed_at", { withTimezone: true }),
+    reversedBy: text("reversed_by"),
+    reversalReason: text("reversal_reason"),
 
     createdAt: createdAt(),
   },
@@ -394,6 +397,16 @@ export const transactions = pgTable(
           ${t.paymentMethod} = 'Bank Transfer'
           AND ${t.businessBankAccountId} IS NOT NULL
         )
+      )`,
+    ),
+    // A payment is either not reversed, or fully reversed (who, when, why). Only repayments can be reversed.
+    check(
+      "transactions_reversal_check",
+      sql`(
+        (${t.reversedAt} IS NULL AND ${t.reversedBy} IS NULL AND ${t.reversalReason} IS NULL)
+        OR
+        (${t.reversedAt} IS NOT NULL AND ${t.reversedBy} IS NOT NULL
+         AND ${t.reversalReason} IS NOT NULL AND ${t.type} = 'Repayment')
       )`,
     ),
   ],

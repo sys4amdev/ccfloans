@@ -116,7 +116,9 @@ async function Reports({
                 <Label htmlFor="to">To</Label>
                 <Input id="to" name="to" type="date" defaultValue={range.to} />
               </div>
-              <Button type="submit">Apply</Button>
+              <Button variant="slide" type="submit">
+                Apply
+              </Button>
             </form>
             <div className="flex flex-wrap gap-2 text-sm">
               {presetRanges(today).map((p) => (

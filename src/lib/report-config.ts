@@ -127,6 +127,8 @@ export const activityLabels: Record<string, string> = {
   "carryforward.cancelled": "Carry-forward proposal cancelled",
   "carryforward.confirmed": "Loan carried forward",
   "loan.created_by_carry_forward": "New loan cycle created",
+  "loan.repayment_reversed": "Payment reversed",
+  "loan.reopened": "Loan reopened",
 };
 
 // ---------- Table shape ----------

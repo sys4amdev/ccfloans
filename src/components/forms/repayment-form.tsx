@@ -122,7 +122,7 @@ export function RepaymentDialog({
     >
       <DialogTrigger
         render={
-          <Button size={compact ? "sm" : "default"}>
+          <Button variant="slide" size={compact ? "sm" : "default"}>
             <Wallet aria-hidden /> Record Payment
           </Button>
         }
@@ -343,6 +343,7 @@ export function RepaymentDialog({
 
           <Button
             type="submit"
+            variant="slide"
             className="w-full"
             disabled={isSubmitting || (alloc !== null && !alloc.ok)}
           >

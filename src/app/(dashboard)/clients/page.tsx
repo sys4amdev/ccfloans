@@ -120,7 +120,9 @@ async function Clients({
           aria-label="Search clients"
         />
         {showArchived && <input type="hidden" name="archived" value="1" />}
-        <Button type="submit">Search</Button>
+        <Button variant="secondary" type="submit">
+          Search
+        </Button>
       </form>
 
       <div className="flex flex-wrap items-center gap-3 text-sm">

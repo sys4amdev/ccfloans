@@ -41,6 +41,7 @@ import {
 } from "@/components/ui/table";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { MoveDownLeft } from "lucide-react";
 
 export default function ClientProfilePage({
   params,
@@ -107,6 +108,7 @@ async function ClientProfile({ params }: { params: Promise<{ id: string }> }) {
       paymentMethod: transactions.paymentMethod,
       referenceNumber: transactions.referenceNumber,
       transactionDate: transactions.transactionDate,
+      reversedAt: transactions.reversedAt,
     })
     .from(transactions)
     .innerJoin(loans, eq(transactions.loanId, loans.id))
@@ -114,7 +116,8 @@ async function ClientProfile({ params }: { params: Promise<{ id: string }> }) {
     .orderBy(desc(transactions.transactionDate), desc(transactions.createdAt));
 
   const docRows = await getDocuments({ clientId: id });
-  const repayments = txs.filter((t) => t.type === "Repayment");
+  const allRepayments = txs.filter((t) => t.type === "Repayment");
+  const repayments = allRepayments.filter((t) => !t.reversedAt); // reversed payments never count
   const totalLent = sumAmounts(
     txs.filter((t) => t.type === "Disbursement").map((t) => t.amount),
   );
@@ -145,9 +148,12 @@ async function ClientProfile({ params }: { params: Promise<{ id: string }> }) {
         {!archived && (
           <div className="flex flex-wrap gap-2">
             <Button
+              variant="slide"
               nativeButton={false}
               render={
-                <Link href={`/new-loan?clientId=${client.id}`}>New Loan</Link>
+                <Link href={`/new-loan?clientId=${client.id}`}>
+                  New Loan <MoveDownLeft />
+                </Link>
               }
             />
 
@@ -323,7 +329,7 @@ async function ClientProfile({ params }: { params: Promise<{ id: string }> }) {
 
       <section className="space-y-2">
         <h2 className="text-lg font-semibold">Repayment History</h2>
-        {repayments.length === 0 ? (
+        {allRepayments.length === 0 ? (
           <p className="rounded-lg border p-4 text-muted-foreground">
             No payments recorded yet.
           </p>
@@ -339,7 +345,7 @@ async function ClientProfile({ params }: { params: Promise<{ id: string }> }) {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {repayments.map((r) => (
+              {allRepayments.map((r) => (
                 <TableRow key={r.id}>
                   <TableCell>{formatDate(r.transactionDate)}</TableCell>
                   <TableCell>
@@ -350,7 +356,18 @@ async function ClientProfile({ params }: { params: Promise<{ id: string }> }) {
                       {r.loanId.slice(0, 8)}
                     </Link>
                   </TableCell>
-                  <TableCell>{formatKina(r.amount)}</TableCell>
+                  <TableCell>
+                    {r.reversedAt ? (
+                      <>
+                        <span className="text-muted-foreground line-through">
+                          {formatKina(r.amount)}
+                        </span>{" "}
+                        <Badge variant="outline">Reversed</Badge>
+                      </>
+                    ) : (
+                      formatKina(r.amount)
+                    )}
+                  </TableCell>
                   <TableCell>{r.paymentMethod}</TableCell>
                   <TableCell>{r.referenceNumber || "—"}</TableCell>
                 </TableRow>

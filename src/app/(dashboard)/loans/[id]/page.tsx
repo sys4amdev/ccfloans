@@ -21,7 +21,11 @@ import {
   outstandingBalance,
   sumAmounts,
   todayPng,
+  reversalCheck,
 } from "@/lib/calculations";
+import { ReversePaymentDialog } from "@/components/reverse-payment-dialog";
+import { Badge } from "@/components/ui/badge";
+
 import {
   formatDate,
   formatDateTime,
@@ -111,6 +115,8 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
       bizNumber: businessBankAccounts.accountNumber,
       clientBank: clientAccounts.bankName,
       clientNumber: clientAccounts.accountNumber,
+      reversedAt: transactions.reversedAt,
+      reversalReason: transactions.reversalReason,
     })
     .from(transactions)
     .leftJoin(
@@ -126,7 +132,13 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
 
   const disbursements = txs.filter((t) => t.type === "Disbursement");
   const repayments = txs.filter((t) => t.type === "Repayment");
-  const totalRepaid = sumAmounts(repayments.map((r) => r.amount));
+  const liveRepayments = repayments.filter((r) => !r.reversedAt); // reversed payments never count
+  const totalRepaid = sumAmounts(liveRepayments.map((r) => r.amount));
+  const canReverse = reversalCheck({
+    loanStatus: loan.status,
+    txType: "Repayment",
+    alreadyReversed: false,
+  }).ok;
   const hasMoneyOut =
     loan.status === "Active" ||
     loan.status === "Overdue" ||
@@ -311,7 +323,7 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
       </div>
       <CarryForwardSection loan={loan} balance={balance} today={today} />
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">Disbursement Records</h2>
+        <h2 className="text-lg font-semibold">Payout Records</h2>
         {disbursements.length === 0 ? (
           <p className="rounded-lg border p-4 text-muted-foreground">
             No money has been paid out for this loan yet.
@@ -365,46 +377,91 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
             No payments recorded yet.
           </p>
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Date</TableHead>
-                <TableHead>Amount Repaid</TableHead>
-                <TableHead>Method</TableHead>
-                <TableHead>Received into</TableHead>
-                <TableHead>Paid from</TableHead>
-                <TableHead>Reference</TableHead>
-                <TableHead>Notes</TableHead>
-                <TableHead>Receipt</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {repayments.map((r) => (
-                <TableRow key={r.id}>
-                  <TableCell>{formatDate(r.transactionDate)}</TableCell>
-                  <TableCell>{formatKina(r.amount)}</TableCell>
-                  <TableCell>{r.paymentMethod}</TableCell>
-                  <TableCell>
-                    {r.bizBank
-                      ? `${r.bizBank} ${maskAccountNumber(r.bizNumber ?? "")}`
-                      : "—"}
-                  </TableCell>
-                  <TableCell>
-                    {r.clientBank
-                      ? `${r.clientBank} ${maskAccountNumber(r.clientNumber ?? "")}`
-                      : "—"}
-                  </TableCell>
-                  <TableCell>{r.referenceNumber || "—"}</TableCell>
-                  <TableCell>{r.notes || "—"}</TableCell>
-                  <TableCell>
-                    <DocLinks
-                      docs={docRows.filter((x) => x.transactionId === r.id)}
-                    />
-                  </TableCell>
+          <>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Amount Repaid</TableHead>
+                  <TableHead>Method</TableHead>
+                  <TableHead>Received into</TableHead>
+                  <TableHead>Paid from</TableHead>
+                  <TableHead>Reference</TableHead>
+                  <TableHead>Notes</TableHead>
+                  <TableHead>Receipt</TableHead>
+                  <TableHead>Correction</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {repayments.map((r) => {
+                  const reversed = r.reversedAt !== null;
+                  return (
+                    <TableRow key={r.id}>
+                      <TableCell>{formatDate(r.transactionDate)}</TableCell>
+                      <TableCell
+                        className={
+                          reversed
+                            ? "text-muted-foreground line-through"
+                            : undefined
+                        }
+                      >
+                        {formatKina(r.amount)}
+                      </TableCell>
+                      <TableCell>{r.paymentMethod}</TableCell>
+                      <TableCell>
+                        {r.bizBank
+                          ? `${r.bizBank} ${maskAccountNumber(r.bizNumber ?? "")}`
+                          : "—"}
+                      </TableCell>
+                      <TableCell>
+                        {r.clientBank
+                          ? `${r.clientBank} ${maskAccountNumber(r.clientNumber ?? "")}`
+                          : "—"}
+                      </TableCell>
+                      <TableCell>{r.referenceNumber || "—"}</TableCell>
+                      <TableCell>{r.notes || "—"}</TableCell>
+                      <TableCell>
+                        <DocLinks
+                          docs={docRows.filter((x) => x.transactionId === r.id)}
+                        />
+                      </TableCell>
+                      <TableCell>
+                        {reversed ? (
+                          <div className="space-y-1">
+                            <Badge variant="outline">Reversed</Badge>
+                            <p className="text-sm">
+                              {formatDate(r.reversedAt!)} · {r.reversalReason}
+                            </p>
+                          </div>
+                        ) : canReverse ? (
+                          <ReversePaymentDialog
+                            transactionId={r.id}
+                            amount={r.amount}
+                            dateLabel={formatDate(r.transactionDate)}
+                            balanceAfter={outstandingBalance(
+                              loan.totalDue,
+                              sumAmounts(
+                                liveRepayments
+                                  .filter((x) => x.id !== r.id)
+                                  .map((x) => x.amount),
+                              ),
+                            )}
+                            reopens={loan.status === "Paid"}
+                          />
+                        ) : (
+                          "—"
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+            <p className="text-sm text-muted-foreground">
+              Reversed payments stay on the record but do not count toward the
+              balance.
+            </p>
+          </>
         )}
       </section>
       <section id="documents" className="space-y-3">
@@ -421,12 +478,14 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
               "Bank Transfer Proof",
               "Other",
             ]}
-            payments={txs.map((t) => ({
-              id: t.id,
-              kind: t.type,
-              method: t.paymentMethod,
-              label: `${t.type} · ${formatKina(t.amount)} · ${formatDate(t.transactionDate)}`,
-            }))}
+            payments={txs
+              .filter((t) => !t.reversedAt)
+              .map((t) => ({
+                id: t.id,
+                kind: t.type,
+                method: t.paymentMethod,
+                label: `${t.type} · ${formatKina(t.amount)} · ${formatDate(t.transactionDate)}`,
+              }))}
           />
         )}
       </section>

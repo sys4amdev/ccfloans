@@ -186,3 +186,34 @@ export function compareMoney(a: string, b: string): number {
 export function pngDateOf(d: Date): string {
   return d.toLocaleDateString("en-CA", { timeZone: "Pacific/Port_Moresby" });
 }
+
+// phase 11b
+/** Whether a payment can be reversed. The status rules live here so the page and the server agree. */
+export function reversalCheck(i: {
+  loanStatus: LoanStatus;
+  txType: string;
+  alreadyReversed: boolean;
+}): Eligibility {
+  if (i.txType !== "Repayment")
+    return { ok: false, reason: "Only repayments can be reversed." };
+  if (i.alreadyReversed)
+    return { ok: false, reason: "This payment has already been reversed." };
+  if (i.loanStatus === "RolledOver") {
+    return {
+      ok: false,
+      reason:
+        "This loan has been carried forward, so its payments cannot be reversed here.",
+    };
+  }
+  if (
+    i.loanStatus !== "Active" &&
+    i.loanStatus !== "Overdue" &&
+    i.loanStatus !== "Paid"
+  ) {
+    return {
+      ok: false,
+      reason: "Payments can only be reversed on active or paid loans.",
+    };
+  }
+  return { ok: true };
+}
