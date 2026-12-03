@@ -266,6 +266,7 @@ async function Repayments({
                 <TableHead>Amount Repaid</TableHead>
                 <TableHead>Method</TableHead>
                 <TableHead>Reference</TableHead>
+                <TableHead>Receipt</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -288,6 +289,14 @@ async function Repayments({
                   <TableCell>{formatKina(r.amount)}</TableCell>
                   <TableCell>{r.paymentMethod}</TableCell>
                   <TableCell>{r.referenceNumber || "—"}</TableCell>
+                  <TableCell>
+                    <Link
+                      href={`/loans/${r.loanId}#documents`}
+                      className="underline"
+                    >
+                      Add or view
+                    </Link>
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

@@ -22,6 +22,9 @@ import {
   ArchiveClientButton,
   RevealAccountNumber,
 } from "@/components/client-actions";
+import { getDocuments } from "@/lib/documents";
+import { DocumentList } from "@/components/document-list";
+import { DocumentUploadForm } from "@/components/document-upload";
 import { EmailHistory } from "@/components/email-history";
 import { ClientFormDialog } from "@/components/forms/client-form";
 import { StatusBadge } from "@/components/status-badge";
@@ -110,6 +113,7 @@ async function ClientProfile({ params }: { params: Promise<{ id: string }> }) {
     .where(eq(loans.clientId, id))
     .orderBy(desc(transactions.transactionDate), desc(transactions.createdAt));
 
+  const docRows = await getDocuments({ clientId: id });
   const repayments = txs.filter((t) => t.type === "Repayment");
   const totalLent = sumAmounts(
     txs.filter((t) => t.type === "Disbursement").map((t) => t.amount),
@@ -354,6 +358,22 @@ async function ClientProfile({ params }: { params: Promise<{ id: string }> }) {
             </TableBody>
           </Table>
         )}
+      </section>
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold">Documents</h2>
+        <DocumentList docs={docRows} showLoan />
+        <DocumentUploadForm
+          clientId={client.id}
+          types={["Loan Agreement", "Approval Evidence", "Other"]}
+          loans={clientLoans.map((l) => ({
+            id: l.id,
+            label: `Loan ${l.id.slice(0, 8)} · ${formatKina(l.principalAmount)} · ${l.status}`,
+          }))}
+        />
+        <p className="text-sm text-muted-foreground">
+          Receipts and bank transfer proofs are added on the loan page, next to
+          the payment.
+        </p>
       </section>
       <section className="space-y-2">
         <h2 className="text-lg font-semibold">Email History</h2>

@@ -28,6 +28,9 @@ import {
   formatKina,
   maskAccountNumber,
 } from "@/lib/utils";
+import { getDocuments } from "@/lib/documents";
+import { DocLinks, DocumentList } from "@/components/document-list";
+import { DocumentUploadForm } from "@/components/document-upload";
 import { StatusBadge } from "@/components/status-badge";
 import {
   ApproveLoanDialog,
@@ -142,6 +145,8 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
     .from(auditLogs)
     .where(and(eq(auditLogs.entityType, "loan"), eq(auditLogs.entityId, id)))
     .orderBy(desc(auditLogs.createdAt));
+
+  const docRows = await getDocuments({ loanId: id });
 
   // Account choices are only needed for the disbursement form
   let businessOptions: { id: string; label: string }[] = [];
@@ -287,7 +292,11 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
                 </Detail>
                 <Detail label="Terms version">{loan.termsVersion}</Detail>
                 <Detail label="Evidence files">
-                  Available once document upload is added.
+                  <DocLinks
+                    docs={docRows.filter(
+                      (d) => d.documentType === "Approval Evidence",
+                    )}
+                  />
                 </Detail>
               </dl>
             ) : (
@@ -317,6 +326,7 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
                 <TableHead>Paid from</TableHead>
                 <TableHead>Paid to</TableHead>
                 <TableHead>Reference</TableHead>
+                <TableHead>Proof</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -336,6 +346,13 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
                       : "—"}
                   </TableCell>
                   <TableCell>{d.referenceNumber || "—"}</TableCell>
+                  <TableCell>
+                    <DocLinks
+                      docs={docRows.filter(
+                        (x: any) => x.transactionId === d.id,
+                      )}
+                    />
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -360,6 +377,7 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
                 <TableHead>Paid from</TableHead>
                 <TableHead>Reference</TableHead>
                 <TableHead>Notes</TableHead>
+                <TableHead>Receipt</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -380,10 +398,38 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
                   </TableCell>
                   <TableCell>{r.referenceNumber || "—"}</TableCell>
                   <TableCell>{r.notes || "—"}</TableCell>
+                  <TableCell>
+                    <DocLinks
+                      docs={docRows.filter((x) => x.transactionId === r.id)}
+                    />
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
+        )}
+      </section>
+      <section id="documents" className="space-y-3">
+        <h2 className="text-lg font-semibold">Documents</h2>
+        <DocumentList docs={docRows} showLoan={false} />
+        {loan.status !== "Cancelled" && (
+          <DocumentUploadForm
+            clientId={loan.clientId}
+            loanId={loan.id}
+            types={[
+              "Loan Agreement",
+              "Approval Evidence",
+              "Repayment Receipt",
+              "Bank Transfer Proof",
+              "Other",
+            ]}
+            payments={txs.map((t) => ({
+              id: t.id,
+              kind: t.type,
+              method: t.paymentMethod,
+              label: `${t.type} · ${formatKina(t.amount)} · ${formatDate(t.transactionDate)}`,
+            }))}
+          />
         )}
       </section>
 

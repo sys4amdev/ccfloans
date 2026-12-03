@@ -38,3 +38,48 @@ export function buildFileName(original: string, ext: string): string {
     .slice(0, 80);
   return `${base || "document"}.${ext}`;
 }
+
+// phase 9
+export const uploadDocumentTypes = [
+  "Loan Agreement",
+  "Approval Evidence",
+  "Carry-forward Agreement",
+  "Repayment Receipt",
+  "Bank Transfer Proof",
+  "Other",
+] as const;
+export type UploadDocumentType = (typeof uploadDocumentTypes)[number];
+
+/** What each type of document must be attached to. */
+export const documentTarget: Record<
+  UploadDocumentType,
+  "loan" | "transaction" | "client"
+> = {
+  "Loan Agreement": "loan",
+  "Approval Evidence": "loan",
+  "Carry-forward Agreement": "loan",
+  "Repayment Receipt": "transaction",
+  "Bank Transfer Proof": "transaction",
+  Other: "client",
+};
+
+/** Returns a message if the document does not fit what it is being attached to. */
+export function checkDocumentTarget(
+  type: UploadDocumentType,
+  t: { loanStatus?: string; txType?: string; txMethod?: string },
+): string | null {
+  if (
+    type === "Carry-forward Agreement" &&
+    t.loanStatus !== "Active" &&
+    t.loanStatus !== "Overdue"
+  ) {
+    return "Evidence can only be added while the loan is open.";
+  }
+  if (type === "Repayment Receipt" && t.txType !== "Repayment") {
+    return "A receipt can only be attached to a repayment.";
+  }
+  if (type === "Bank Transfer Proof" && t.txMethod !== "Bank Transfer") {
+    return "Bank transfer proof can only be attached to a bank transfer payment.";
+  }
+  return null;
+}

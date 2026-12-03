@@ -2,18 +2,60 @@
 
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
+import { count, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { auditLogs, documents, loans } from "@/lib/db/schema";
+import {
+  auditLogs,
+  clients,
+  documents,
+  loans,
+  transactions,
+} from "@/lib/db/schema";
 import { getAdminId } from "@/lib/auth";
-import { buildFileName, detectFileType, MAX_FILE_BYTES } from "@/lib/files";
+import {
+  buildFileName,
+  checkDocumentTarget,
+  detectFileType,
+  documentTarget,
+  MAX_FILE_BYTES,
+  uploadDocumentTypes,
+} from "@/lib/files";
 import { deleteObject, putObject } from "@/lib/storage";
 
-//export const runtime = "nodejs";
+export const runtime = "nodejs";
+
+const MAX_DOCS_PER_CLIENT = 200;
 
 const reply = (error: string, status: number) =>
   NextResponse.json({ ok: false, error }, { status });
+
+const idField = z
+  .string()
+  .refine((v) => v === "" || z.uuid().safeParse(v).success, "Invalid id");
+
+const fieldsSchema = z.object({
+  documentType: z.enum(uploadDocumentTypes),
+  loanId: idField,
+  transactionId: idField,
+  clientId: idField,
+  description: z.string().trim().max(200),
+});
+
+const text = (form: FormData, name: string) => {
+  const v = form.get(name);
+  return typeof v === "string" ? v : "";
+};
+
+type Target = {
+  clientId: string;
+  loanId: string | null;
+  transactionId: string | null;
+  loanStatus?: string;
+  txType?: string;
+  txMethod?: string;
+};
 
 export async function POST(request: Request) {
   const adminId = await getAdminId();
@@ -32,32 +74,91 @@ export async function POST(request: Request) {
   }
 
   const file = form.get("file");
-  const loanId = z.uuid().safeParse(form.get("loanId"));
-  if (!(file instanceof File) || !loanId.success)
+  const parsed = fieldsSchema.safeParse({
+    documentType: text(form, "documentType"),
+    loanId: text(form, "loanId"),
+    transactionId: text(form, "transactionId"),
+    clientId: text(form, "clientId"),
+    description: text(form, "description"),
+  });
+  if (!(file instanceof File) || !parsed.success)
     return reply("Invalid upload.", 400);
-  if (form.get("documentType") !== "Carry-forward Agreement") {
-    return reply("This type of document cannot be uploaded yet.", 400);
-  }
+  const f = parsed.data;
   if (file.size === 0) return reply("The file is empty.", 400);
   if (file.size > MAX_FILE_BYTES)
     return reply("The file is too large. Maximum 4 MB.", 413);
 
+  // Work out what the document belongs to. The client is always derived on the server.
+  const kind = documentTarget[f.documentType];
+  let t: Target;
+
+  if (kind === "transaction") {
+    if (!f.transactionId)
+      return reply("Select the payment this document belongs to.", 400);
+    const [row] = await db
+      .select({
+        id: transactions.id,
+        type: transactions.type,
+        method: transactions.paymentMethod,
+        loanId: loans.id,
+        clientId: loans.clientId,
+        status: loans.status,
+      })
+      .from(transactions)
+      .innerJoin(loans, eq(transactions.loanId, loans.id))
+      .where(eq(transactions.id, f.transactionId));
+    if (!row) return reply("Payment not found.", 404);
+    t = {
+      clientId: row.clientId,
+      loanId: row.loanId,
+      transactionId: row.id,
+      loanStatus: row.status,
+      txType: row.type,
+      txMethod: row.method,
+    };
+  } else if (kind === "loan" || f.loanId) {
+    if (!f.loanId)
+      return reply("Select the loan this document belongs to.", 400);
+    const [loan] = await db
+      .select({ id: loans.id, clientId: loans.clientId, status: loans.status })
+      .from(loans)
+      .where(eq(loans.id, f.loanId));
+    if (!loan) return reply("Loan not found.", 404);
+    t = {
+      clientId: loan.clientId,
+      loanId: loan.id,
+      transactionId: null,
+      loanStatus: loan.status,
+    };
+  } else {
+    if (!f.clientId) return reply("Select the client.", 400);
+    const [client] = await db
+      .select({ id: clients.id })
+      .from(clients)
+      .where(eq(clients.id, f.clientId));
+    if (!client) return reply("Client not found.", 404);
+    t = { clientId: client.id, loanId: null, transactionId: null };
+  }
+
+  const problem = checkDocumentTarget(f.documentType, t);
+  if (problem) return reply(problem, 400);
+
+  const [existing] = await db
+    .select({ n: count() })
+    .from(documents)
+    .where(eq(documents.clientId, t.clientId));
+  if (existing.n >= MAX_DOCS_PER_CLIENT) {
+    return reply("This client has reached the document limit.", 400);
+  }
+
+  // The real file type is read from the contents. The name and browser-reported type are not trusted.
   const bytes = new Uint8Array(await file.arrayBuffer());
   const detected = detectFileType(bytes);
   if (!detected)
     return reply("Only PDF, JPG, PNG or WebP files are allowed.", 415);
 
-  const [loan] = await db
-    .select({ id: loans.id, clientId: loans.clientId, status: loans.status })
-    .from(loans)
-    .where(eq(loans.id, loanId.data));
-  if (!loan) return reply("Loan not found.", 404);
-  if (loan.status !== "Active" && loan.status !== "Overdue") {
-    return reply("Evidence can only be added while the loan is open.", 400);
-  }
-
   const fileName = buildFileName(file.name, detected.ext);
-  const key = `clients/${loan.clientId}/loans/${loan.id}/${randomUUID()}.${detected.ext}`;
+  const key = `clients/${t.clientId}/${t.loanId ?? "client"}/${randomUUID()}.${detected.ext}`;
 
   try {
     await putObject(key, bytes, detected.mime);
@@ -71,30 +172,35 @@ export async function POST(request: Request) {
       const [doc] = await tx
         .insert(documents)
         .values({
-          clientId: loan.clientId,
-          loanId: loan.id,
-          documentType: "Carry-forward Agreement",
+          clientId: t.clientId,
+          loanId: t.loanId,
+          transactionId: t.transactionId,
+          documentType: f.documentType,
           storageKey: key,
           fileName,
           mimeType: detected.mime,
-          description: "Client approval evidence for carry-forward",
+          description: f.description || null,
         })
         .returning({ id: documents.id });
       await tx.insert(auditLogs).values({
-        entityType: "loan",
-        entityId: loan.id,
+        entityType: t.loanId ? "loan" : "client",
+        entityId: t.loanId ?? t.clientId,
         action: "document.uploaded",
         newValues: {
           documentId: doc.id,
-          documentType: "Carry-forward Agreement",
+          documentType: f.documentType,
           fileName,
           mimeType: detected.mime,
           sizeBytes: file.size,
+          transactionId: t.transactionId,
         },
         performedBy: adminId,
       });
       return doc.id;
     });
+
+    if (t.loanId) revalidatePath(`/loans/${t.loanId}`);
+    revalidatePath(`/clients/${t.clientId}`);
     return NextResponse.json({ ok: true, id, fileName });
   } catch {
     // Do not leave an unrecorded file behind

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { buildFileName, detectFileType } from "@/lib/files";
+import {
+  buildFileName,
+  checkDocumentTarget,
+  detectFileType,
+  documentTarget,
+  uploadDocumentTypes,
+} from "@/lib/files";
 
 const bytes = (...n: number[]) =>
   new Uint8Array([...n, ...new Array(20).fill(0)]);
@@ -59,5 +65,59 @@ describe("buildFileName", () => {
     expect(
       buildFileName("a".repeat(300) + ".pdf", "pdf").length,
     ).toBeLessThanOrEqual(84);
+  });
+});
+
+// phase 9
+describe("document types", () => {
+  it("every type has an attachment rule", () => {
+    for (const t of uploadDocumentTypes)
+      expect(documentTarget[t], t).toBeDefined();
+    expect(documentTarget["Repayment Receipt"]).toBe("transaction");
+    expect(documentTarget["Bank Transfer Proof"]).toBe("transaction");
+    expect(documentTarget["Loan Agreement"]).toBe("loan");
+    expect(documentTarget["Other"]).toBe("client");
+  });
+});
+
+describe("checkDocumentTarget", () => {
+  it("a receipt must go on a repayment", () => {
+    expect(
+      checkDocumentTarget("Repayment Receipt", { txType: "Repayment" }),
+    ).toBeNull();
+    expect(
+      checkDocumentTarget("Repayment Receipt", { txType: "Disbursement" }),
+    ).not.toBeNull();
+  });
+  it("bank transfer proof must go on a bank transfer payment", () => {
+    expect(
+      checkDocumentTarget("Bank Transfer Proof", { txMethod: "Bank Transfer" }),
+    ).toBeNull();
+    expect(
+      checkDocumentTarget("Bank Transfer Proof", { txMethod: "Cash" }),
+    ).not.toBeNull();
+  });
+  it("carry-forward evidence needs an open loan", () => {
+    expect(
+      checkDocumentTarget("Carry-forward Agreement", { loanStatus: "Active" }),
+    ).toBeNull();
+    expect(
+      checkDocumentTarget("Carry-forward Agreement", { loanStatus: "Overdue" }),
+    ).toBeNull();
+    for (const s of ["Draft", "Approved", "Paid", "RolledOver", "Cancelled"]) {
+      expect(
+        checkDocumentTarget("Carry-forward Agreement", { loanStatus: s }),
+        s,
+      ).not.toBeNull();
+    }
+  });
+  it("other documents have no extra rules", () => {
+    expect(checkDocumentTarget("Other", {})).toBeNull();
+    expect(
+      checkDocumentTarget("Loan Agreement", { loanStatus: "Paid" }),
+    ).toBeNull();
+    expect(
+      checkDocumentTarget("Approval Evidence", { loanStatus: "Cancelled" }),
+    ).toBeNull();
   });
 });
