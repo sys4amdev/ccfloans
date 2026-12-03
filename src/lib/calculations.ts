@@ -175,3 +175,14 @@ export function carryForwardEligibility(
 export function isPositiveAmount(value: string): boolean {
   return new D(value).gt(0);
 }
+
+// phase 10
+/** Compare two money strings: negative if a < b, 0 if equal, positive if a > b. */
+export function compareMoney(a: string, b: string): number {
+  return new D(a).comparedTo(new D(b));
+}
+
+/** A timestamp's calendar date in PNG time, as 'YYYY-MM-DD' */
+export function pngDateOf(d: Date): string {
+  return d.toLocaleDateString("en-CA", { timeZone: "Pacific/Port_Moresby" });
+}

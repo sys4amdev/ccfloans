@@ -38,7 +38,12 @@ export default function ClientsPage({
 async function Clients({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; page?: string; archived?: string }>;
+  searchParams: Promise<{
+    q?: string;
+    page?: string;
+    archived?: string;
+    new?: string;
+  }>;
 }) {
   await requireAdmin();
   const sp = await searchParams;
@@ -104,7 +109,7 @@ async function Clients({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Clients</h1>
-        <ClientFormDialog mode="create" />
+        <ClientFormDialog mode="create" defaultOpen={sp.new === "1"} />
       </div>
 
       <form method="get" className="flex max-w-xl gap-2">

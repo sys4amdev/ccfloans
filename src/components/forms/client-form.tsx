@@ -92,16 +92,20 @@ export function DuplicateWarning({
 }
 
 export function ClientFormDialog(
-  props: { mode: "create" } | { mode: "edit"; client: EditableClient },
+  props:
+    | { mode: "create"; defaultOpen?: boolean }
+    | { mode: "edit"; client: EditableClient },
 ) {
   const router = useRouter();
   const client = props.mode === "edit" ? props.client : null;
   const defaults: ClientCreateValues = client ? { ...empty, ...client } : empty;
 
-  const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [duplicates, setDuplicates] = useState<DuplicateClient[] | null>(null);
+  const [open, setOpen] = useState(
+    props.mode === "create" && props.defaultOpen === true,
+  );
 
   const {
     register,

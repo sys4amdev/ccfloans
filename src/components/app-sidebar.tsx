@@ -1,6 +1,13 @@
 import Link from "next/link";
 import { UserButton } from "@clerk/nextjs";
-import { Banknote, LayoutDashboard, Plus, Users, Wallet } from "lucide-react";
+import {
+  Banknote,
+  FileText,
+  LayoutDashboard,
+  Plus,
+  Users,
+  Wallet,
+} from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -19,6 +26,7 @@ const items = [
   { title: "Loans", href: "/loans", icon: Banknote },
   { title: "New Loan", href: "/new-loan", icon: Plus },
   { title: "Repayments", href: "/repayments", icon: Wallet },
+  { title: "Reports", href: "/reports", icon: FileText },
 ];
 
 export function AppSidebar() {

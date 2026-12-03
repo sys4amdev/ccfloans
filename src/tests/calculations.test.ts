@@ -13,6 +13,8 @@ import {
   allocateRepayment,
   toMoney,
   carryForwardEligibility,
+  compareMoney,
+  pngDateOf,
 } from "@/lib/calculations";
 
 describe("calculateLoan", () => {
@@ -245,5 +247,22 @@ describe("carryForwardEligibility", () => {
         s,
       ).toMatchObject({ ok: false });
     }
+  });
+});
+
+// phase 10
+describe("compareMoney", () => {
+  it("compares exactly", () => {
+    expect(compareMoney("10.00", "9.99")).toBeGreaterThan(0);
+    expect(compareMoney("9.99", "10.00")).toBeLessThan(0);
+    expect(compareMoney("0.30", "0.3")).toBe(0);
+    expect(compareMoney("1000000.00", "999999.99")).toBeGreaterThan(0);
+  });
+});
+
+describe("pngDateOf", () => {
+  it("gives the calendar date in PNG time", () => {
+    expect(pngDateOf(new Date("2026-12-02T14:00:00Z"))).toBe("2026-12-03");
+    expect(pngDateOf(new Date("2026-12-02T13:59:59Z"))).toBe("2026-12-02");
   });
 });
