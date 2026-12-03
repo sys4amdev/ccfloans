@@ -11,7 +11,7 @@ import { Loader2, Undo2 } from "lucide-react";
 import { reverseRepayment } from "@/app/actions/repayments";
 import { reverseRepaymentSchema } from "@/lib/validations";
 import { formatKina } from "@/lib/utils";
-import { Field } from "@/components/forms/application-form";
+import { Field } from "@/components/forms/helper-configs";
 import { ConfirmCheckbox } from "@/components/loan-actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";

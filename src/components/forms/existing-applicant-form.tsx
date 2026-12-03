@@ -4,8 +4,7 @@ import React, { useState, useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2, Loader2, ShieldCheck, ArrowRight } from "lucide-react";
-import { submitApplication } from "@/app/actions/apply";
-import { Field } from "./application-form";
+import { Field } from "./helper-configs";
 import {
   existingApplicationSchema,
   type existingApplicationFormValues,
@@ -17,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import Link from "next/link";
+import { submitExistingApplication } from "@/app/actions/apply";
 
 const defaults: existingApplicationFormValues = {
   fullName: "",
@@ -65,8 +65,10 @@ export function ExistingClientForm() {
     setServerError(null);
 
     try {
-      const result = await submitApplication({ ...values, submissionId });
-
+      const result = await submitExistingApplication({
+        ...values,
+        submissionId,
+      });
       if (result.ok) {
         setDone(true);
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -148,10 +150,7 @@ export function ExistingClientForm() {
       )}
 
       {/* Honeypot */}
-      <div
-        aria-hidden="true"
-        className="absolute left-[-9999px] h-0 w-0 overflow-hidden"
-      >
+      <div aria-hidden="true" className="relative w-full min-w-0 space-y-6">
         <label htmlFor="hp">Do not fill this in</label>
         <input type="text" tabIndex={-1} autoComplete="off" {...field("hp")} />
       </div>

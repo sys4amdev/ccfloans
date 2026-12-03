@@ -17,7 +17,7 @@ import {
   type ClientCreateValues,
   type ClientFormValues,
 } from "@/lib/validations";
-import { Field } from "@/components/forms/application-form";
+import { Field } from "@/components/forms/helper-configs";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {

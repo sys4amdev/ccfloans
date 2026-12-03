@@ -12,6 +12,14 @@ export const ACCOUNT_NUMBER = /^[0-9][0-9 -]{3,29}$/;
 
 const optionalText = (max: number) =>
   z.string().trim().max(max, `Please keep this under ${max} characters`);
+const optionalEmail = z
+  .string()
+  .trim()
+  .max(254)
+  .refine(
+    (value) => value === "" || z.email().safeParse(value).success,
+    "Enter a valid email address",
+  );
 
 export const applicationSchema = z.object({
   fullName: z
@@ -26,15 +34,8 @@ export const applicationSchema = z.object({
       (v) => PNG_PHONE.test(v.replace(/[\s\-()]/g, "")),
       "Enter a valid PNG phone number, e.g. 7123 4567",
     ),
-  email: z
-    .string()
-    .trim()
-    .max(254, "Email is too long")
-    .refine(
-      (v) => v === "" || z.email().safeParse(v).success,
-      "Enter a valid email address",
-    ),
-  address: optionalText(200),
+  email: optionalEmail,
+  address: z.string().trim().min(3, "Enter your address or location").max(200),
   bankName: z.string().trim().min(2, "Enter your bank name").max(100),
   accountName: z.string().trim().min(2, "Enter the account name").max(100),
   accountNumber: z
@@ -53,29 +54,6 @@ export const applicationSchema = z.object({
   consent: z.boolean().refine((v) => v === true, "You must agree to continue"),
   hp: z.string().optional(), // honeypot
 });
-export const existingApplicationSchema = z.object({
-  fullName: z
-    .string()
-    .trim()
-    .min(2, "Enter your full name")
-    .max(100, "Please keep this under 100 characters"),
-
-  accountNumber: z
-    .string()
-    .trim()
-    .regex(ACCOUNT_NUMBER, "Enter your account number (digits only)"),
-
-  amountRequested: z
-    .string()
-    .trim()
-    .regex(AMOUNT, "Enter an amount in kina, e.g. 500 or 500.50")
-    .refine((v) => /[1-9]/.test(v), "Amount must be more than zero"),
-  preferredDuration: optionalText(50),
-
-  notes: optionalText(1000),
-  consent: z.boolean().refine((v) => v === true, "You must agree to continue"),
-  hp: z.string().optional(), // honeypot
-});
 
 export const applicationServerSchema = applicationSchema.extend({
   submissionId: z.uuid(),
@@ -84,16 +62,19 @@ export const applicationServerSchema = applicationSchema.extend({
 const validDate = z.string().refine(isValidDate, "Enter a valid date");
 
 export type ApplicationFormValues = z.infer<typeof applicationSchema>;
-export type existingApplicationFormValues = z.infer<
-  typeof existingApplicationSchema
->;
+
 export type ApplicationData = Omit<ApplicationFormValues, "hp">;
 export type existingApplicationData = Omit<existingApplicationFormValues, "hp">;
 
 // Phase 4.
 export const clientSchema = applicationSchema
-  .pick({ fullName: true, phone: true, email: true, address: true })
+  .pick({
+    fullName: true,
+    phone: true,
+  })
   .extend({
+    email: optionalEmail,
+    address: optionalText(200),
     company: optionalText(100),
     location: optionalText(100),
     notes: optionalText(2000),
@@ -351,3 +332,25 @@ export const reverseRepaymentSchema = z.object({
     .max(500, "Please keep this under 500 characters"),
   confirmed: z.boolean().refine((v) => v === true, "Tick the box to confirm"),
 });
+
+// Existing clients: just enough to find them in the register
+export const existingApplicationSchema = z.object({
+  fullName: applicationSchema.shape.fullName,
+  accountNumber: applicationSchema.shape.accountNumber,
+  amountRequested: applicationSchema.shape.amountRequested,
+  preferredDuration: optionalText(50),
+  notes: optionalText(1000),
+  consent: applicationSchema.shape.consent,
+  hp: z.string().optional(), // honeypot
+});
+
+export const existingApplicationServerSchema = existingApplicationSchema.extend(
+  {
+    submissionId: z.uuid(),
+  },
+);
+
+export type existingApplicationFormValues = z.infer<
+  typeof existingApplicationSchema
+>;
+export type ExistingApplicationData = Omit<existingApplicationFormValues, "hp">;

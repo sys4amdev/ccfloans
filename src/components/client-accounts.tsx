@@ -19,7 +19,7 @@ import {
   accountSchema,
   type AccountFormValues,
 } from "@/lib/validations";
-import { Field } from "@/components/forms/application-form";
+import { Field } from "@/components/forms/helper-configs";
 import { DuplicateWarning } from "@/components/forms/client-form";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {

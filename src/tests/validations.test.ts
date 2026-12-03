@@ -18,13 +18,14 @@ import {
   confirmCfSchema,
   sendEmailSchema,
   emailPreviewSchema,
+  existingApplicationSchema,
 } from "@/lib/validations";
 
 const valid = {
   fullName: "John Kila",
   phone: "7123 4567",
   email: "",
-  address: "",
+  address: "Port Moresby",
   bankName: "BSP",
   accountName: "John Kila",
   accountNumber: "1000123456",
@@ -34,6 +35,20 @@ const valid = {
   loanPurpose: "",
   notes: "",
   consent: true,
+};
+
+const client = {
+  fullName: "Mary Tau",
+  phone: "7123 4567",
+  email: "",
+  address: "",
+  company: "",
+  location: "",
+  notes: "",
+  bankName: "",
+  accountName: "",
+  accountNumber: "",
+  branch: "",
 };
 
 const ok = (o: object) =>
@@ -94,20 +109,6 @@ describe("application validation", () => {
     expect(ok({ accountNumber: "abcd1234" })).toBe(false);
   });
 });
-
-const client = {
-  fullName: "Mary Tau",
-  phone: "7123 4567",
-  email: "",
-  address: "",
-  company: "",
-  location: "",
-  notes: "",
-  bankName: "",
-  accountName: "",
-  accountNumber: "",
-  branch: "",
-};
 
 describe("client validation", () => {
   it("accepts client details only (no bank account)", () => {
@@ -417,3 +418,41 @@ describe("email request validation", () => {
     );
   });
 });
+
+// phase 12: Form Patch
+describe("existing client application validation", () => {
+  const ex = {
+    fullName: "John Kila",
+    accountNumber: "1000123456",
+    amountRequested: "500",
+    preferredDuration: "",
+    notes: "",
+    consent: true,
+  };
+  const exOk = (o: object) =>
+    existingApplicationSchema.safeParse({ ...ex, ...o }).success;
+
+  it("accepts a valid request", () => expect(exOk({})).toBe(true));
+  it("needs name, account number, amount and consent", () => {
+    expect(exOk({ fullName: "" })).toBe(false);
+    expect(exOk({ accountNumber: "12" })).toBe(false);
+    expect(exOk({ accountNumber: "abcd1234" })).toBe(false);
+    expect(exOk({ amountRequested: "0" })).toBe(false);
+    expect(exOk({ amountRequested: "1,000" })).toBe(false);
+    expect(exOk({ consent: false })).toBe(false);
+  });
+});
+
+const applicationResult = applicationSchema.safeParse(valid);
+
+console.log(
+  "\n--- APPLICATION VALIDATION ISSUES ---",
+  applicationResult.success ? [] : applicationResult.error.issues,
+);
+
+const clientResult = clientCreateSchema.safeParse(client);
+
+console.log(
+  "\n--- CLIENT VALIDATION ISSUES ---",
+  clientResult.success ? [] : clientResult.error.issues,
+);

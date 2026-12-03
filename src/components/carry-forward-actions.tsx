@@ -26,7 +26,7 @@ import {
   proposeSchema,
 } from "@/lib/validations";
 import { formatDate, formatKina } from "@/lib/utils";
-import { Field } from "@/components/forms/application-form";
+import { Field } from "@/components/forms/helper-configs";
 import { ConfirmCheckbox } from "@/components/loan-actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";

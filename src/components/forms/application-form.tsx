@@ -28,6 +28,9 @@ import {
   MoveRight,
 } from "lucide-react";
 import Link from "next/link";
+import { Field } from "@/components/forms/helper-configs";
+
+import { MAX_FILE_BYTES } from "@/lib/files";
 
 const defaults: ApplicationFormValues = {
   fullName: "",
@@ -62,37 +65,6 @@ const STEP_FIELDS: readonly (readonly FieldName[])[] = [
 ];
 
 const inputCls = "h-10 w-full rounded-md border-slate-200 bg-white text-base";
-
-export function Field({
-  id,
-  label,
-  optional,
-  error,
-  children,
-}: {
-  id: string;
-  label: string;
-  optional?: boolean;
-  error?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="space-y-1.5">
-      <Label htmlFor={id}>
-        {label}
-        {optional && (
-          <span className="font-normal text-muted-foreground"> (optional)</span>
-        )}
-      </Label>
-      {children}
-      {error && (
-        <p id={`${id}-error`} role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
-    </div>
-  );
-}
 
 export function ApplicationForm() {
   const [submissionId, setSubmissionId] = useState<string | null>(null);
@@ -208,8 +180,8 @@ export function ApplicationForm() {
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      setFileError("Your ID card must be smaller than 5 MB.");
+    if (file.size > MAX_FILE_BYTES) {
+      setFileError("Your ID card must be smaller than 4 MB.");
       return;
     }
 
@@ -346,7 +318,7 @@ export function ApplicationForm() {
       {/* ───────── Step 1: About you ───────── */}
       {step === 0 && (
         <section className="space-y-4">
-          <div className="flex flex-col items-center justify-center gap-8">
+          <div className="space-y-4">
             <Field
               id="fullName"
               label="Full name"
@@ -568,7 +540,7 @@ export function ApplicationForm() {
                     Tap to choose a file
                   </span>
                   <span className="mt-0.5 block text-xs text-slate-500">
-                    Photo or PDF of a valid ID, up to 5 MB
+                    Photo or PDF of a valid ID, up to 4 MB
                   </span>
                 </span>
                 <input

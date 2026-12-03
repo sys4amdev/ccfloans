@@ -19,7 +19,7 @@ import {
   cancelSchema,
   disbursementSchema,
 } from "@/lib/validations";
-import { Field } from "@/components/forms/application-form";
+import { Field } from "@/components/forms/helper-configs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";

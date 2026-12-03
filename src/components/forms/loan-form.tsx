@@ -18,7 +18,7 @@ import {
 } from "@/lib/calculations";
 import { loanSchema } from "@/lib/validations";
 import { formatDate, formatKina } from "@/lib/utils";
-import { Field } from "@/components/forms/application-form";
+import { Field } from "@/components/forms/helper-configs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {

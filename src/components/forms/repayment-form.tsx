@@ -12,7 +12,7 @@ import { recordRepayment } from "@/app/actions/repayments";
 import { allocateRepayment } from "@/lib/calculations";
 import { repaymentAmountSchema, repaymentSchema } from "@/lib/validations";
 import { formatKina } from "@/lib/utils";
-import { Field } from "@/components/forms/application-form";
+import { Field } from "@/components/forms/helper-configs";
 import { ConfirmCheckbox } from "@/components/loan-actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
