@@ -12,7 +12,7 @@ import {
   reportInfo,
 } from "@/lib/report-config";
 
-export const runtime = "nodejs";
+//export const runtime = "nodejs";
 
 const text = (message: string, status: number) =>
   new NextResponse(message, {

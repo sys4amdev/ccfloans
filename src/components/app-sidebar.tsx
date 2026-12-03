@@ -31,21 +31,32 @@ const items = [
 
 export function AppSidebar() {
   return (
-    <Sidebar>
-      <SidebarHeader className="p-4 text-lg font-semibold">
-        CCFLoans
+    <Sidebar collapsible="icon" className="py-6 bg-slate-300">
+      <SidebarHeader className="bg-slate-300 font-black text-emerald-800">
+        {/* Show a short logo/icon when collapsed */}
+        <span className="hidden text-center text-lg group-data-[collapsible=icon]:block">
+          ccfl..
+        </span>
+
+        {/* Hide full brand title and subtitle when collapsed to icon mode */}
+        <div className="text-2xl sm:text-4xl group-data-[collapsible=icon]:hidden">
+          ccfloans
+          <p className="text-xl font-extralight">Capital Crest Finance</p>
+        </div>
       </SidebarHeader>
-      <SidebarContent>
+
+      <SidebarContent className="bg-slate-300">
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
               {items.map((item) => (
                 <SidebarMenuItem key={item.href}>
                   <SidebarMenuButton
+                    tooltip={item.title}
                     render={
                       <Link href={item.href}>
-                        <item.icon />
-                        <span>{item.title}</span>
+                        <item.icon className="shrink-0 text-emerald-800" />
+                        <span className="text-lg">{item.title}</span>
                       </Link>
                     }
                   />
@@ -55,7 +66,8 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="p-4">
+
+      <SidebarFooter className="bg-slate-300 p-4 group-data-[collapsible=icon]:p-2">
         <UserButton />
       </SidebarFooter>
     </Sidebar>

@@ -131,7 +131,7 @@ async function Dashboard() {
   const d = await getDashboard(today);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 space-x-4">
       <h1 className="text-2xl font-bold">Dashboard</h1>
 
       <section

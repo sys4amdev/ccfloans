@@ -348,9 +348,7 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
                   <TableCell>{d.referenceNumber || "—"}</TableCell>
                   <TableCell>
                     <DocLinks
-                      docs={docRows.filter(
-                        (x: any) => x.transactionId === d.id,
-                      )}
+                      docs={docRows.filter((x) => x.transactionId === d.id)}
                     />
                   </TableCell>
                 </TableRow>

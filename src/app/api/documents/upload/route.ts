@@ -24,7 +24,7 @@ import {
 } from "@/lib/files";
 import { deleteObject, putObject } from "@/lib/storage";
 
-export const runtime = "nodejs";
+//export const runtime = "nodejs";
 
 const MAX_DOCS_PER_CLIENT = 200;
 

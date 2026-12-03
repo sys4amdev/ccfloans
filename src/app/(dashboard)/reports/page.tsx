@@ -21,8 +21,22 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Suspense } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 
-export default async function ReportsPage({
+export default function ReportsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ report?: string; from?: string; to?: string }>;
+}) {
+  return (
+    <Suspense fallback={<Skeleton />}>
+      <Reports searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function Reports({
   searchParams,
 }: {
   searchParams: Promise<{ report?: string; from?: string; to?: string }>;
@@ -48,7 +62,7 @@ export default async function ReportsPage({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 space-x-4">
       <h1 className="text-2xl font-bold">Reports</h1>
 
       <nav aria-label="Choose a report" className="space-y-3">

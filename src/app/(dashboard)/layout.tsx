@@ -13,12 +13,10 @@ export default async function DashboardLayout({
 }) {
   await requireAdmin();
   return (
-    <SidebarProvider>
+    <SidebarProvider className="p-4">
       <AppSidebar />
-      <main className="flex-1 p-4">
-        <SidebarTrigger />
-        {children}
-      </main>
+      <SidebarTrigger />
+      <main className="flex-1 py-6">{children}</main>
     </SidebarProvider>
   );
 }
