@@ -9,7 +9,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { ArrowRight, ShieldCheck } from "lucide-react";
+import { MoveRight, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 
 const LoanPage = () => {
@@ -19,7 +19,7 @@ const LoanPage = () => {
         <div className="bg-emerald-800 text-center text-white font-extrabold py-3 px-4 mb-6">
           <h1 className="text-2xl  sm:text-3xl">Existing Customer Form</h1>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-6 gap-4 sm:gap-12">
+        <div className="grid grid-cols-1 sm:grid-cols-6 px-2 gap-4 sm:gap-12">
           <div className="sm:col-span-1 px-4">
             <Breadcrumb className="mb-4 sm:mb-8">
               <BreadcrumbList>
@@ -31,7 +31,7 @@ const LoanPage = () => {
                 <BreadcrumbSeparator />
 
                 <BreadcrumbItem>
-                  <BreadcrumbPage>Apply for loan</BreadcrumbPage>
+                  <BreadcrumbPage>Apply now</BreadcrumbPage>
                 </BreadcrumbItem>
               </BreadcrumbList>
             </Breadcrumb>
@@ -40,12 +40,12 @@ const LoanPage = () => {
                 href="/new-client"
                 className="shrink-0 text-sm font-medium text-orange-600 transition-colors hover:text-orange-700"
               >
-                New customer? click here
-                <ArrowRight className="ml-1 inline size-3.5" />
+                New customer? Register here
+                <MoveRight className="ml-1 inline size-3.5" />
               </Link>
             </div>
           </div>
-          <div className="px-4 sm:col-span-3">
+          <div className="px-4 border border-slate-200 py-4 sm:col-span-3">
             <ExistingClientForm />
           </div>
           <div className="px-4 py-6 sm:col-span-2">
