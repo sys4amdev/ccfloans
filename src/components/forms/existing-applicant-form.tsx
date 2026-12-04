@@ -119,15 +119,15 @@ export function ExistingClientForm() {
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="w-full">
       {/* Error */}
       {serverError && (
-        <Alert variant="destructive" role="alert">
+        <Alert variant="destructive" role="alert" className="mb-4">
           <AlertTitle>Application not sent</AlertTitle>
           <AlertDescription>{serverError}</AlertDescription>
         </Alert>
       )}
 
       {/* Form fields */}
-      <div className="space-y-4">
-        <div className="flex flex-col gap-4">
+      <div className="space-y-3 sm:space-y-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
           <Field
             id="fullName"
             label="Full name"
@@ -136,7 +136,7 @@ export function ExistingClientForm() {
             <Input
               autoComplete="name"
               placeholder="Enter your full name"
-              className="h-12 rounded-full border-slate-200 bg-white shadow-none focus-visible:ring-orange-500"
+              className="h-11 rounded-none border-slate-200 bg-slate-100 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus-visible:ring-orange-500 sm:h-12"
               {...field("fullName")}
             />
           </Field>
@@ -150,7 +150,7 @@ export function ExistingClientForm() {
               inputMode="numeric"
               autoComplete="off"
               placeholder="Enter account number"
-              className="h-12 rounded-full border-slate-200 bg-white shadow-none focus-visible:ring-orange-500"
+              className="h-11 rounded-none border-slate-200 bg-slate-100 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus-visible:ring-orange-500 sm:h-12"
               {...field("accountNumber")}
             />
           </Field>
@@ -164,7 +164,7 @@ export function ExistingClientForm() {
               inputMode="decimal"
               placeholder="e.g. 500"
               autoComplete="off"
-              className="h-12 rounded-full border-slate-200 bg-white shadow-none focus-visible:ring-orange-500"
+              className="h-11 rounded-none border-slate-200 bg-slate-100 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus-visible:ring-orange-500 sm:h-12"
               {...field("amountRequested")}
             />
           </Field>
@@ -178,28 +178,29 @@ export function ExistingClientForm() {
             <Input
               placeholder="e.g. 14 days"
               autoComplete="off"
-              className="h-12 rounded-full border-slate-200 bg-white shadow-none focus-visible:ring-orange-500"
+              className="h-11 rounded-none border-slate-200 bg-slate-100 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus-visible:ring-orange-500 sm:h-12"
               {...field("preferredDuration")}
             />
           </Field>
-          <Field
-            id="notes"
-            label="Additional notes"
-            optional
-            error={errors.notes?.message}
-          >
-            <Textarea
-              rows={3}
-              placeholder="Tell us anything else you would like us to know..."
-              className="min-h-24 resize-y rounded-lg border-slate-200 bg-white shadow-none focus-visible:ring-orange-500"
-              {...field("notes")}
-            />
-          </Field>
         </div>
+
+        <Field
+          id="notes"
+          label="Additional notes"
+          optional
+          error={errors.notes?.message}
+        >
+          <Textarea
+            rows={3}
+            placeholder="Anything else we should know?"
+            className="min-h-20 resize-y rounded-lg border-slate-200 bg-slate-100 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus-visible:ring-orange-500 sm:min-h-24"
+            {...field("notes")}
+          />
+        </Field>
       </div>
 
       {/* Consent */}
-      <div className="space-y-3 border-t border-slate-200 pt-5">
+      <div className="mt-4 space-y-3 border-t border-slate-200 pt-4 sm:mt-5 sm:pt-5">
         <Controller
           control={control}
           name="consent"
@@ -212,17 +213,15 @@ export function ExistingClientForm() {
                 onBlur={f.onBlur}
                 aria-invalid={!!errors.consent}
                 aria-describedby={errors.consent ? "consent-error" : undefined}
-                className="mt-0.5"
+                className="mt-0.5 shrink-0"
               />
-
               <Label
                 htmlFor="consent"
                 className="cursor-pointer text-xs font-normal leading-relaxed text-slate-600"
               >
-                I authorize CCFLoans to receive and assess the information I
-                have entered. I understand that submitting this form does not
-                guarantee that my loan will be approved, and I am providing this
-                information voluntarily for this purpose.
+                I authorize CCFLoans to assess the information I&apos;ve
+                entered. Submitting doesn&apos;t guarantee approval; I provide
+                this voluntarily.
               </Label>
             </div>
           )}
@@ -232,7 +231,7 @@ export function ExistingClientForm() {
           <p
             id="consent-error"
             role="alert"
-            className="text-sm text-destructive"
+            className="text-xs text-destructive"
           >
             {errors.consent.message}
           </p>
@@ -240,19 +239,19 @@ export function ExistingClientForm() {
 
         <Link
           href="/privacy-policy"
-          className="inline-block mb-3 text-xs font-medium text-slate-600 underline underline-offset-4 transition-colors hover:text-orange-600"
+          className="inline-block text-xs font-medium text-slate-600 underline underline-offset-4 transition-colors hover:text-orange-600"
         >
           Read our privacy notice
         </Link>
       </div>
 
       {/* Submit */}
-      <div className="space-y-3">
+      <div className="mt-4 space-y-2 sm:mt-5 sm:space-y-3">
         <Button
           variant="slide"
           type="submit"
           size="lg"
-          className="cursor-pointer"
+          className="w-full cursor-pointer sm:w-auto"
           disabled={isSubmitting || !submissionId}
         >
           {isSubmitting ? (
@@ -268,9 +267,8 @@ export function ExistingClientForm() {
           )}
         </Button>
 
-        <p className="text-center text-xs text-slate-400">
-          Your information will be handled securely in accordance with our
-          privacy notice.
+        <p className="text-center text-[11px] leading-relaxed text-slate-400 sm:text-xs">
+          Your information is handled securely per our privacy notice.
         </p>
       </div>
     </form>
