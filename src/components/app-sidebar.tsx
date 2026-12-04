@@ -1,6 +1,15 @@
 import Link from "next/link";
 import { UserButton } from "@clerk/nextjs";
-import { LayoutDashboard } from "lucide-react";
+import {
+  Banknote,
+  FileText,
+  HomeIcon,
+  LayoutDashboard,
+  Plus,
+  Settings2,
+  Users,
+  Wallet,
+} from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -15,25 +24,42 @@ import {
 
 const items = [
   { title: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { title: "Clients", href: "/clients", icon: Users },
+  { title: "Loans", href: "/loans", icon: Banknote },
+  { title: "New Loan", href: "/new-loan", icon: Plus },
+  { title: "Repayments", href: "/repayments", icon: Wallet },
+  { title: "Reports", href: "/reports", icon: FileText },
+  { title: "Setup", href: "/setup", icon: Settings2 },
 ];
 
 export function AppSidebar() {
   return (
-    <Sidebar>
-      <SidebarHeader className="p-4 text-lg font-semibold">
-        CCFLoans
+    <Sidebar collapsible="icon" className="py-6 bg-slate-300">
+      <SidebarHeader className="bg-slate-300 font-black text-emerald-800">
+        {/* Show a short logo/icon when collapsed */}
+        <span className="hidden text-center  group-data-[collapsible=icon]:block">
+          <HomeIcon />
+        </span>
+
+        {/* Hide full brand title and subtitle when collapsed to icon mode */}
+        <div className="text-xl sm:text-2xl group-data-[collapsible=icon]:hidden">
+          ccfloans
+          <p className="text-lg font-extralight">Capital Crest Finance</p>
+        </div>
       </SidebarHeader>
-      <SidebarContent>
+
+      <SidebarContent className="bg-slate-300">
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
               {items.map((item) => (
                 <SidebarMenuItem key={item.href}>
                   <SidebarMenuButton
+                    tooltip={item.title}
                     render={
                       <Link href={item.href}>
-                        <item.icon />
-                        <span>{item.title}</span>
+                        <item.icon className="shrink-0 text-emerald-800" />
+                        <span className="text-sm">{item.title}</span>
                       </Link>
                     }
                   />
@@ -43,7 +69,8 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="p-4">
+
+      <SidebarFooter className="bg-slate-300 p-4 group-data-[collapsible=icon]:p-2">
         <UserButton />
       </SidebarFooter>
     </Sidebar>
