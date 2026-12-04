@@ -27,10 +27,10 @@ import {
   MoveLeft,
   MoveRight,
 } from "lucide-react";
-import Link from "next/link";
 import { Field } from "@/components/forms/helper-configs";
 
 import { MAX_FILE_BYTES } from "@/lib/files";
+import Link from "next/link";
 
 const defaults: ApplicationFormValues = {
   fullName: "",
@@ -64,7 +64,8 @@ const STEP_FIELDS: readonly (readonly FieldName[])[] = [
   ["bankName", "accountName", "accountNumber", "branch", "consent"],
 ];
 
-const inputCls = "h-10 w-full rounded-md border-slate-200 bg-white text-base";
+const inputCls =
+  "h-12 w-full rounded-none border-slate-200 bg-slate-100 shadow-md text-base";
 
 export function ApplicationForm() {
   const [submissionId, setSubmissionId] = useState<string | null>(null);
@@ -206,7 +207,7 @@ export function ApplicationForm() {
       >
         <CheckCircle2 className="mx-auto size-10 text-green-600" aria-hidden />
         <h2 className="text-xl font-semibold">Application received</h2>
-        <p className="text-muted-foreground">
+        <p className="text-muted-foreground text-lg sm:text-xl">
           Thank you. We will review your application and contact you. Submitting
           an application does not guarantee that a loan will be approved.
         </p>
@@ -229,31 +230,13 @@ export function ApplicationForm() {
         void handleSubmit(onSubmit, onInvalid)(e);
       }}
       noValidate
-      className="relative w-full min-w-0 space-y-6"
+      className="relative w-full min-w-0 space-y-5 sm:space-y-6"
     >
-      <div ref={topRef} className="scroll-mt-4" />
+      <div ref={topRef} className="scroll-mt-16" />
 
       {/* Header + progress */}
-      <header className="space-y-4">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h3 className="text-xl font-semibold tracking-tight text-slate-900">
-              Apply for a loan
-            </h3>
-            <p className="mt-1 text-sm text-slate-500">
-              3 short steps. Takes about 2 minutes.
-            </p>
-          </div>
-          <Link
-            href="/existing-client"
-            className="shrink-0 pt-1 text-sm font-medium text-orange-600 hover:text-orange-700"
-          >
-            <MoveLeft />
-            Existing client?
-          </Link>
-        </div>
-
-        <ol className="grid grid-cols-3 gap-2" aria-label="Progress">
+      <header className="space-y-3 sm:space-y-4">
+        <ol className="grid grid-cols-3 gap-1.5 sm:gap-2" aria-label="Progress">
           {STEPS.map((s, i) => {
             const complete = i < step;
             const current = i === step;
@@ -265,14 +248,14 @@ export function ApplicationForm() {
               >
                 <div
                   className={`h-1.5 rounded-full transition-colors ${
-                    complete || current ? "bg-orange-600" : "bg-slate-200"
+                    complete || current ? "bg-emerald-800" : "bg-slate-200"
                   }`}
                 />
-                <div className="mt-2 flex items-center gap-1.5">
+                <div className="mt-1.5 flex items-center gap-1.5 sm:mt-2">
                   <span
                     className={`flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
                       complete
-                        ? "bg-orange-600 text-white"
+                        ? "bg-emerald-600 text-white"
                         : current
                           ? "bg-orange-100 text-orange-700"
                           : "bg-slate-100 text-slate-900"
@@ -281,7 +264,7 @@ export function ApplicationForm() {
                     {complete ? <Check className="size-3" /> : i + 1}
                   </span>
                   <span
-                    className={`truncate text-xs font-medium ${
+                    className={`truncate text-[11px] font-medium sm:text-xs ${
                       current ? "text-slate-900" : "text-slate-500"
                     }`}
                   >
@@ -311,333 +294,331 @@ export function ApplicationForm() {
         <input type="text" tabIndex={-1} autoComplete="off" {...field("hp")} />
       </div>
 
-      <p aria-live="polite" className="text-base font-semibold text-slate-900">
-        {STEPS[step].hint}
-      </p>
+      <p className="text-sm font-semibold text-slate-500">{STEPS[step].hint}</p>
 
       {/* ───────── Step 1: About you ───────── */}
       {step === 0 && (
-        <section className="space-y-4">
-          <div className="space-y-4">
-            <Field
-              id="fullName"
-              label="Full name"
-              error={errors.fullName?.message}
-            >
-              <Input
-                autoComplete="name"
-                placeholder="Your full name"
-                className={inputCls}
-                {...field("fullName")}
-              />
-            </Field>
+        <section className="space-y-3 sm:space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div className="flex flex-col gap-4">
+              <Field
+                id="fullName"
+                label="Full name"
+                error={errors.fullName?.message}
+              >
+                <Input
+                  autoComplete="name"
+                  placeholder="Your full name"
+                  {...field("fullName")}
+                  className={`${inputCls} h-12 rounded-none`}
+                />
+              </Field>
 
-            <Field
-              id="phone"
-              label="Phone number"
-              error={errors.phone?.message}
-            >
-              <Input
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                placeholder="7123 4567"
-                className={inputCls}
-                {...field("phone")}
-              />
-            </Field>
+              <Field
+                id="phone"
+                label="Phone number"
+                error={errors.phone?.message}
+              >
+                <Input
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  placeholder="7123 4567"
+                  className={inputCls}
+                  {...field("phone")}
+                />
+              </Field>
+              <Field id="email" label="Email" error={errors.email?.message}>
+                <Input
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  className={inputCls}
+                  {...field("email")}
+                />
+              </Field>
+
+              <Field
+                id="address"
+                label="Address or location"
+                error={errors.address?.message}
+              >
+                <Input
+                  autoComplete="street-address"
+                  placeholder="Where do you live?"
+                  className={inputCls}
+                  {...field("address")}
+                />
+              </Field>
+            </div>
+            <div className="sm:gap-4"></div>
           </div>
-
-          <Field id="email" label="Email" error={errors.email?.message}>
-            <Input
-              type="email"
-              inputMode="email"
-              autoComplete="email"
-              placeholder="you@example.com"
-              className={inputCls}
-              {...field("email")}
-            />
-          </Field>
-          <Field
-            id="address"
-            label="Address or location"
-            error={errors.address?.message}
-          >
-            <Input
-              autoComplete="street-address"
-              placeholder="Where do you live?"
-              className={inputCls}
-              {...field("address")}
-            />
-          </Field>
         </section>
       )}
 
       {/* ───────── Step 2: Your loan ───────── */}
       {step === 1 && (
-        <section className="space-y-4">
-          <Field
-            id="amountRequested"
-            label="Amount you need (PGK)"
-            error={errors.amountRequested?.message}
-          >
-            <Input
-              inputMode="decimal"
-              placeholder="e.g. 500"
-              autoComplete="off"
-              className={inputCls}
-              {...field("amountRequested")}
-            />
-          </Field>
-
-          <Field
-            id="preferredDuration"
-            label="How long to repay?"
-            optional
-            error={errors.preferredDuration?.message}
-          >
-            <Input
-              placeholder="e.g. 14 days"
-              autoComplete="off"
-              className={inputCls}
-              {...field("preferredDuration")}
-            />
-          </Field>
-
-          <Field
-            id="loanPurpose"
-            label="What is it for?"
-            optional
-            error={errors.loanPurpose?.message}
-          >
-            <Input
-              placeholder="e.g. school fees"
-              autoComplete="off"
-              className={inputCls}
-              {...field("loanPurpose")}
-            />
-          </Field>
-
-          <details
-            className="group rounded-lg border border-slate-200 bg-slate-50/60"
-            open={!!errors.notes}
-          >
-            <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium text-slate-700">
-              Add a note (optional)
-              <ChevronDown className="size-4 text-slate-400 transition-transform group-open:rotate-180" />
-            </summary>
-            <div className="px-4 pb-4">
+        <section className="space-y-3 sm:space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div className="flex flex-col gap-4">
               <Field
-                id="notes"
-                label="Note"
-                optional
-                error={errors.notes?.message}
+                id="amountRequested"
+                label="Amount (PGK)"
+                error={errors.amountRequested?.message}
               >
-                <Textarea
-                  rows={3}
-                  placeholder="Anything else we should know?"
-                  className="resize-y rounded-lg border-slate-200 bg-white text-base"
-                  {...field("notes")}
+                <Input
+                  inputMode="decimal"
+                  placeholder="e.g. 500"
+                  autoComplete="off"
+                  className={inputCls}
+                  {...field("amountRequested")}
                 />
               </Field>
+
+              <Field
+                id="preferredDuration"
+                label="Repayment period"
+                optional
+                error={errors.preferredDuration?.message}
+              >
+                <Input
+                  placeholder="e.g. 14 days"
+                  autoComplete="off"
+                  className={inputCls}
+                  {...field("preferredDuration")}
+                />
+              </Field>
+
+              <Field
+                id="loanPurpose"
+                label="Reason for loan?"
+                optional
+                error={errors.loanPurpose?.message}
+              >
+                <Input
+                  placeholder="e.g. school fees"
+                  autoComplete="off"
+                  className={inputCls}
+                  {...field("loanPurpose")}
+                />
+              </Field>
+
+              <details
+                className="group rounded-lg border border-slate-200 bg-slate-50/60"
+                open={!!errors.notes}
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium text-slate-700">
+                  Add a note (optional)
+                  <ChevronDown className="size-4 text-slate-400 transition-transform group-open:rotate-180" />
+                </summary>
+                <div className="px-4 pb-4">
+                  <Field
+                    id="notes"
+                    label="Note"
+                    optional
+                    error={errors.notes?.message}
+                  >
+                    <Textarea
+                      rows={3}
+                      placeholder="Anything else we should know?"
+                      className="min-h-20 resize-y rounded-lg border-slate-200 bg-white text-base sm:min-h-24"
+                      {...field("notes")}
+                    />
+                  </Field>
+                </div>
+              </details>
             </div>
-          </details>
+            <div className=""></div>
+          </div>
         </section>
       )}
 
       {/* ───────── Step 3: Get paid ───────── */}
       {step === 2 && (
-        <section className="space-y-6">
-          <div className="space-y-4">
-            <h4 className="text-sm font-semibold text-slate-900">
-              Where should we send the money?
-            </h4>
-
-            <Field id="bankName" label="Bank" error={errors.bankName?.message}>
-              <Input
-                placeholder="Bank name"
-                autoComplete="off"
-                className={inputCls}
-                {...field("bankName")}
-              />
-            </Field>
-
-            <Field
-              id="accountName"
-              label="Name on account"
-              error={errors.accountName?.message}
-            >
-              <Input
-                placeholder="As shown on your bank card"
-                autoComplete="off"
-                className={inputCls}
-                {...field("accountName")}
-              />
-            </Field>
-
-            <Field
-              id="accountNumber"
-              label="Account number"
-              error={errors.accountNumber?.message}
-            >
-              <Input
-                inputMode="numeric"
-                autoComplete="off"
-                placeholder="Account number"
-                className={inputCls}
-                {...field("accountNumber")}
-              />
-            </Field>
-
-            <details
-              className="group rounded-lg border border-slate-200 bg-slate-50/60"
-              open={!!errors.branch}
-            >
-              <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium text-slate-700">
-                Add bank branch (optional)
-                <ChevronDown className="size-4 text-slate-400 transition-transform group-open:rotate-180" />
-              </summary>
-              <div className="px-4 pb-4">
-                <Field
-                  id="branch"
-                  label="Branch"
-                  optional
-                  error={errors.branch?.message}
-                >
-                  <Input
-                    placeholder="Branch name"
-                    autoComplete="off"
-                    className={inputCls}
-                    {...field("branch")}
-                  />
-                </Field>
-              </div>
-            </details>
-
-            <p className="flex items-start gap-2 text-xs leading-relaxed text-slate-500">
-              <ShieldCheck className="mt-0.5 size-4 shrink-0" />
-              Never share your PIN, banking password, card code or one-time
-              password.
-            </p>
-          </div>
-
-          {/* ID upload */}
-          <div className="space-y-3 border-t border-slate-200 pt-6">
-            <h4 className="text-sm font-semibold text-slate-900">
-              Upload your ID
-            </h4>
-
-            {!idCard ? (
-              <label
-                htmlFor="idCard"
-                className="flex cursor-pointer items-center gap-4 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-4 transition-colors focus-within:ring-2 focus-within:ring-orange-500 hover:border-orange-400 hover:bg-orange-50/40"
+        <section className="space-y-5 sm:space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-12">
+            <div className="flex flex-col gap-4">
+              <Field
+                id="bankName"
+                label="Bank"
+                error={errors.bankName?.message}
               >
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white shadow-sm">
-                  <Upload className="size-5 text-orange-600" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-slate-800">
-                    Tap to choose a file
-                  </span>
-                  <span className="mt-0.5 block text-xs text-slate-500">
-                    Photo or PDF of a valid ID, up to 4 MB
-                  </span>
-                </span>
-                <input
-                  id="idCard"
-                  type="file"
-                  accept="image/jpeg,image/png,application/pdf"
-                  className="sr-only"
-                  onChange={(e) => handleIdUpload(e.target.files?.[0])}
+                <Input
+                  placeholder="Bank name"
+                  autoComplete="off"
+                  className={inputCls}
+                  {...field("bankName")}
                 />
-              </label>
-            ) : (
-              <div className="flex items-center gap-3 rounded-xl border border-green-200 bg-green-50/50 p-4">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white">
-                  {idCard.type === "application/pdf" ? (
-                    <FileCheck2 className="size-5 text-green-600" />
-                  ) : (
-                    <FileImage className="size-5 text-green-600" />
-                  )}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-slate-800">
-                    {idCard.name}
-                  </p>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    {(idCard.size / 1024 / 1024).toFixed(2)} MB, ready to send
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIdCard(null);
-                    setFileError(null);
-                  }}
-                  aria-label="Remove uploaded ID"
-                  className="flex size-9 shrink-0 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"
-                >
-                  <X className="size-4" />
-                </button>
-              </div>
-            )}
+              </Field>
 
-            {fileError && (
-              <p role="alert" className="text-sm text-destructive">
-                {fileError}
-              </p>
-            )}
-          </div>
-
-          {/* Consent */}
-          <div className="space-y-3 border-t border-slate-200 pt-6">
-            <Controller
-              control={control}
-              name="consent"
-              render={({ field: f }) => (
-                <div className="flex items-start gap-3">
-                  <Checkbox
-                    id="consent"
-                    checked={f.value}
-                    onCheckedChange={(v) => f.onChange(v === true)}
-                    onBlur={f.onBlur}
-                    aria-invalid={!!errors.consent}
-                    aria-describedby={
-                      errors.consent ? "consent-error" : undefined
-                    }
-                    className="mt-0.5"
-                  />
-                  <Label
-                    htmlFor="consent"
-                    className="cursor-pointer text-sm font-normal leading-relaxed text-slate-700"
-                  >
-                    I allow CCFLoans to review my details. I understand this
-                    does not guarantee approval.{" "}
-                    <a
-                      href="#privacy"
-                      className="font-medium underline underline-offset-4 hover:text-orange-600"
-                    >
-                      Privacy notice
-                    </a>
-                  </Label>
-                </div>
-              )}
-            />
-            {errors.consent && (
-              <p
-                id="consent-error"
-                role="alert"
-                className="text-sm text-destructive"
+              <Field
+                id="accountName"
+                label="Account name"
+                error={errors.accountName?.message}
               >
-                {errors.consent.message}
+                <Input
+                  placeholder="As shown on your bank card"
+                  autoComplete="off"
+                  className={inputCls}
+                  {...field("accountName")}
+                />
+              </Field>
+
+              <Field
+                id="accountNumber"
+                label="Account number"
+                error={errors.accountNumber?.message}
+              >
+                <Input
+                  inputMode="numeric"
+                  autoComplete="off"
+                  placeholder="Account number"
+                  className={inputCls}
+                  {...field("accountNumber")}
+                />
+              </Field>
+
+              <Field id="branch" label="Branch" error={errors.branch?.message}>
+                <Input
+                  placeholder="Branch name"
+                  autoComplete="off"
+                  className={inputCls}
+                  {...field("branch")}
+                />
+              </Field>
+
+              <p className="flex items-start gap-2 text-[11px] leading-relaxed text-slate-500 sm:text-xs">
+                <ShieldCheck className="mt-0.5 size-4 shrink-0" />
+                Never share your PIN, banking password, card code or one-time
+                password.
               </p>
-            )}
+            </div>
+
+            <div className="">
+              {/* ID upload */}
+              <div className="space-y-3 border-t border-slate-200 pt-5 sm:pt-6">
+                <h4 className="text-sm font-semibold text-slate-900">
+                  Upload your ID
+                </h4>
+
+                {!idCard ? (
+                  <label
+                    htmlFor="idCard"
+                    className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-3 transition-colors focus-within:ring-2 focus-within:ring-orange-500 hover:border-orange-400 hover:bg-orange-50/40 sm:gap-4 sm:p-4"
+                  >
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white shadow-sm sm:size-12">
+                      <Upload className="size-4 text-orange-600 sm:size-5" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold text-slate-800">
+                        Tap to choose a file
+                      </span>
+                      <span className="mt-0.5 block text-[11px] text-slate-500 sm:text-xs">
+                        Photo or PDF of a valid ID, up to 4 MB
+                      </span>
+                    </span>
+                    <input
+                      id="idCard"
+                      type="file"
+                      accept="image/jpeg,image/png,application/pdf"
+                      className="sr-only"
+                      onChange={(e) => handleIdUpload(e.target.files?.[0])}
+                    />
+                  </label>
+                ) : (
+                  <div className="flex items-center gap-2.5 rounded-xl border border-green-200 bg-green-50/50 p-3 sm:gap-3 sm:p-4">
+                    <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white sm:size-10">
+                      {idCard.type === "application/pdf" ? (
+                        <FileCheck2 className="size-4 text-green-600 sm:size-5" />
+                      ) : (
+                        <FileImage className="size-4 text-green-600 sm:size-5" />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-slate-800">
+                        {idCard.name}
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-slate-500 sm:text-xs">
+                        {(idCard.size / 1024 / 1024).toFixed(2)} MB, ready to
+                        send
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIdCard(null);
+                        setFileError(null);
+                      }}
+                      aria-label="Remove uploaded ID"
+                      className="flex size-9 shrink-0 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"
+                    >
+                      <X className="size-4" />
+                    </button>
+                  </div>
+                )}
+
+                {fileError && (
+                  <p
+                    role="alert"
+                    className="text-xs text-destructive sm:text-sm"
+                  >
+                    {fileError}
+                  </p>
+                )}
+              </div>
+
+              {/* Consent */}
+              <div className="space-y-3 border-t border-slate-200 pt-5 sm:pt-6">
+                <Controller
+                  control={control}
+                  name="consent"
+                  render={({ field: f }) => (
+                    <div className="flex items-start gap-3">
+                      <Checkbox
+                        id="consent"
+                        checked={f.value}
+                        onCheckedChange={(v) => f.onChange(v === true)}
+                        onBlur={f.onBlur}
+                        aria-invalid={!!errors.consent}
+                        aria-describedby={
+                          errors.consent ? "consent-error" : undefined
+                        }
+                        className="mt-0.5 shrink-0"
+                      />
+                      <Label
+                        htmlFor="consent"
+                        className="cursor-pointer flex flex-col gap-4 items-center text-xs font-normal leading-relaxed text-slate-700 sm:text-sm"
+                      >
+                        I allow CCFLoans to review my details. I understand this
+                        does not guarantee approval.{" "}
+                        <Link
+                          href="/privacy-policy"
+                          className="font-medium underline underline-offset-4 hover:text-orange-600"
+                        >
+                          Privacy Policy
+                        </Link>
+                      </Label>
+                    </div>
+                  )}
+                />
+                {errors.consent && (
+                  <p
+                    id="consent-error"
+                    role="alert"
+                    className="text-xs text-destructive sm:text-sm"
+                  >
+                    {errors.consent.message}
+                  </p>
+                )}
+              </div>
+            </div>
           </div>
         </section>
       )}
 
       {/* ───────── Navigation ───────── */}
-      <div className="sticky bottom-0 -mx-1 flex items-center gap-3 border-t border-slate-200 bg-white/95 px-1 py-4 backdrop-blur">
+      <div className="sticky bottom-0 -mx-4 flex items-center gap-2 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:-mx-1 sm:gap-3 sm:px-1 sm:py-4">
         {step > 0 && (
           <Button
             type="button"
@@ -645,7 +626,7 @@ export function ApplicationForm() {
             size="lg"
             onClick={goBack}
             disabled={isSubmitting}
-            className="h-12 cursor-pointer px-4"
+            className="h-11 shrink-0 cursor-pointer px-3 sm:h-12 sm:px-4"
           >
             <MoveLeft className="size-4" />
             Back
@@ -653,13 +634,7 @@ export function ApplicationForm() {
         )}
 
         {!isLast ? (
-          <Button
-            variant="slide"
-            type="button"
-            size="lg"
-            onClick={goNext}
-            className="py-5 cursor-pointer"
-          >
+          <Button variant="slide" type="button" size="lg" onClick={goNext}>
             Continue
             <MoveRight className="size-4" />
           </Button>
@@ -669,7 +644,6 @@ export function ApplicationForm() {
             type="submit"
             size="lg"
             disabled={isSubmitting || !submissionId}
-            className="py-5 cursor-pointer"
           >
             {isSubmitting ? (
               <>
@@ -683,7 +657,7 @@ export function ApplicationForm() {
         )}
       </div>
 
-      <p className="text-center text-xs text-slate-400">
+      <p className="text-center text-[11px] text-slate-400 sm:text-xs">
         Your details are handled securely.
       </p>
     </form>

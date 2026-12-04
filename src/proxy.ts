@@ -10,27 +10,33 @@ const publicRoutes = [
   "/privacy-policy",
 ];
 
-const isPublicRoute = (pathname: string) => {
-  return (
-    publicRoutes.some((route) => {
-      if (route === "/") return pathname === "/";
-      return pathname === route || pathname.startsWith(`${route}/`);
-    }) || pathname.startsWith("/dashboard")
+// Anything under these prefixes requires a signed-in user.
+const protectedPrefixes = ["/en"];
+
+const isPublicRoute = (pathname: string) =>
+  publicRoutes.some((route) => {
+    if (route === "/") return pathname === "/";
+    return pathname === route || pathname.startsWith(`${route}/`);
+  });
+
+const isProtectedRoute = (pathname: string) =>
+  protectedPrefixes.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );
-};
 
 export default clerkMiddleware(async (auth, req: NextRequest) => {
-  if (!isPublicRoute(req.nextUrl.pathname)) {
-    await auth.protect();
+  const { pathname } = req.nextUrl;
+
+  if (isProtectedRoute(pathname)) {
+    await auth.protect(); // signed-out → /sign-in ; signed-in w/ unmet checks → 404
   }
+  // Everything else (public routes AND unknown paths) passes through.
+  // Unknown paths render not-found.tsx naturally.
 });
 
 export const config = {
   matcher: [
-    // Match all routes except Next.js internals and static files
     "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
-
-    // Always run for API and TRPC routes
     "/(api|trpc)(.*)",
   ],
 };
