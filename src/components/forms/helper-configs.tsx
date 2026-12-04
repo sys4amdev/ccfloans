@@ -15,7 +15,7 @@ export function Field({
 }) {
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={id}>
+      <Label htmlFor={id} className="px-3 text-slate-800">
         {label}
         {optional && (
           <span className="font-normal text-muted-foreground"> (optional)</span>

@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckCircle2, Loader2, ShieldCheck, ArrowRight } from "lucide-react";
+import { CheckCircle2, Loader2, ArrowRight } from "lucide-react";
 import { Field } from "./helper-configs";
 import {
   existingApplicationSchema,
@@ -116,31 +116,7 @@ export function ExistingClientForm() {
   }
 
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      noValidate
-      className="w-full min-w-0 space-y-6"
-    >
-      {/* Header */}
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h3 className="text-xl font-semibold tracking-tight text-slate-900">
-            Existing client
-          </h3>
-          <p className="mt-1 text-sm text-slate-500">
-            Apply for your next loan.
-          </p>
-        </div>
-
-        <Link
-          href="/new-client"
-          className="shrink-0 text-sm font-medium text-orange-600 transition-colors hover:text-orange-700"
-        >
-          New customer?
-          <ArrowRight className="ml-1 inline size-3.5" />
-        </Link>
-      </div>
-
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="w-full">
       {/* Error */}
       {serverError && (
         <Alert variant="destructive" role="alert">
@@ -149,24 +125,9 @@ export function ExistingClientForm() {
         </Alert>
       )}
 
-      {/* Honeypot */}
-      <div aria-hidden="true" className="relative w-full min-w-0 space-y-6">
-        <label htmlFor="hp">Do not fill this in</label>
-        <input type="text" tabIndex={-1} autoComplete="off" {...field("hp")} />
-      </div>
-
       {/* Form fields */}
       <div className="space-y-4">
-        <div>
-          <p className="text-sm font-semibold text-slate-800">
-            Personal and account details
-          </p>
-          <p className="mt-1 text-xs text-slate-500">
-            Enter your details as registered with us.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-4">
           <Field
             id="fullName"
             label="Full name"
@@ -175,7 +136,7 @@ export function ExistingClientForm() {
             <Input
               autoComplete="name"
               placeholder="Enter your full name"
-              className="h-11 rounded-lg border-slate-200 bg-white shadow-none focus-visible:ring-orange-500"
+              className="h-12 rounded-full border-slate-200 bg-white shadow-none focus-visible:ring-orange-500"
               {...field("fullName")}
             />
           </Field>
@@ -189,21 +150,21 @@ export function ExistingClientForm() {
               inputMode="numeric"
               autoComplete="off"
               placeholder="Enter account number"
-              className="h-11 rounded-lg border-slate-200 bg-white shadow-none focus-visible:ring-orange-500"
+              className="h-12 rounded-full border-slate-200 bg-white shadow-none focus-visible:ring-orange-500"
               {...field("accountNumber")}
             />
           </Field>
 
           <Field
             id="amountRequested"
-            label="Amount requested (PGK)"
+            label="Amount (PGK)"
             error={errors.amountRequested?.message}
           >
             <Input
               inputMode="decimal"
               placeholder="e.g. 500"
               autoComplete="off"
-              className="h-11 rounded-lg border-slate-200 bg-white shadow-none focus-visible:ring-orange-500"
+              className="h-12 rounded-full border-slate-200 bg-white shadow-none focus-visible:ring-orange-500"
               {...field("amountRequested")}
             />
           </Field>
@@ -217,39 +178,24 @@ export function ExistingClientForm() {
             <Input
               placeholder="e.g. 14 days"
               autoComplete="off"
-              className="h-11 rounded-lg border-slate-200 bg-white shadow-none focus-visible:ring-orange-500"
+              className="h-12 rounded-full border-slate-200 bg-white shadow-none focus-visible:ring-orange-500"
               {...field("preferredDuration")}
             />
           </Field>
+          <Field
+            id="notes"
+            label="Additional notes"
+            optional
+            error={errors.notes?.message}
+          >
+            <Textarea
+              rows={3}
+              placeholder="Tell us anything else you would like us to know..."
+              className="min-h-24 resize-y rounded-lg border-slate-200 bg-white shadow-none focus-visible:ring-orange-500"
+              {...field("notes")}
+            />
+          </Field>
         </div>
-      </div>
-
-      {/* Additional notes */}
-      <Field
-        id="notes"
-        label="Additional notes"
-        optional
-        error={errors.notes?.message}
-      >
-        <Textarea
-          rows={3}
-          placeholder="Tell us anything else you would like us to know..."
-          className="min-h-24 resize-y rounded-lg border-slate-200 bg-white shadow-none focus-visible:ring-orange-500"
-          {...field("notes")}
-        />
-      </Field>
-
-      {/* Security notice */}
-      <div className="flex items-start gap-3 rounded-lg bg-slate-50 p-3.5">
-        <ShieldCheck className="mt-0.5 size-4 shrink-0 text-slate-600" />
-
-        <p className="text-xs leading-relaxed text-slate-600">
-          <span className="font-semibold text-slate-800">
-            Your security matters.
-          </span>{" "}
-          Never enter your PIN, internet banking password, card security code or
-          one-time code. We will never ask for these.
-        </p>
       </div>
 
       {/* Consent */}
@@ -294,7 +240,7 @@ export function ExistingClientForm() {
 
         <Link
           href="/privacy-policy"
-          className="inline-block text-xs font-medium text-slate-600 underline underline-offset-4 transition-colors hover:text-orange-600"
+          className="inline-block mb-3 text-xs font-medium text-slate-600 underline underline-offset-4 transition-colors hover:text-orange-600"
         >
           Read our privacy notice
         </Link>
@@ -306,7 +252,7 @@ export function ExistingClientForm() {
           variant="slide"
           type="submit"
           size="lg"
-          className="h-12 cursor-pointer"
+          className="cursor-pointer"
           disabled={isSubmitting || !submissionId}
         >
           {isSubmitting ? (
