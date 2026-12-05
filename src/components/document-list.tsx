@@ -80,7 +80,7 @@ export function DocumentList({
               ) : d.loanId ? (
                 showLoan ? (
                   <Link
-                    href={`/loans/${d.loanId}`}
+                    href={`/en/loans/${d.loanId}`}
                     className="font-mono underline"
                   >
                     Loan {d.loanId.slice(0, 8)}

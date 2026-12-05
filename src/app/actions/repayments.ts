@@ -228,11 +228,11 @@ export async function recordRepayment(
     if (!result.ok) return result;
 
     // Refresh after the database transaction has committed
-    revalidatePath("/repayments");
-    revalidatePath("/loans");
-    revalidatePath(`/loans/${result.id}`);
-    revalidatePath(`/clients/${result.clientId}`);
-    revalidatePath("/dashboard");
+    revalidatePath("/en/repayments");
+    revalidatePath("/en/loans");
+    revalidatePath(`/en/loans/${result.id}`);
+    revalidatePath(`/en/clients/${result.clientId}`);
+    revalidatePath("/en");
     return { ok: true, id: result.id, paid: result.paid };
   } catch {
     console.error("recordRepayment failed");
@@ -364,12 +364,12 @@ export async function reverseRepayment(
 
     if (!result.ok) return result;
 
-    revalidatePath("/repayments");
-    revalidatePath("/loans");
-    revalidatePath(`/loans/${result.loanId}`);
-    revalidatePath(`/clients/${result.clientId}`);
-    revalidatePath("/dashboard");
-    revalidatePath("/reports");
+    revalidatePath("/en/repayments");
+    revalidatePath("/en/loans");
+    revalidatePath(`/en/loans/${result.loanId}`);
+    revalidatePath(`/en/clients/${result.clientId}`);
+    revalidatePath("/en");
+    revalidatePath("/en/reports");
     return { ok: true, reopened: result.reopened };
   } catch {
     console.error("reverseRepayment failed");

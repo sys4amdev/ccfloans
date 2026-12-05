@@ -105,7 +105,7 @@ export async function EmailHistory({
               {!loanId && (
                 <TableCell>
                   <Link
-                    href={`/loans/${e.loanId}`}
+                    href={`/en/loans/${e.loanId}`}
                     className="font-mono underline"
                   >
                     {e.loanId.slice(0, 8)}

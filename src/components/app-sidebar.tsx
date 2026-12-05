@@ -23,13 +23,13 @@ import {
 } from "@/components/ui/sidebar";
 
 const items = [
-  { title: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { title: "Clients", href: "/clients", icon: Users },
-  { title: "Loans", href: "/loans", icon: Banknote },
-  { title: "New Loan", href: "/new-loan", icon: Plus },
-  { title: "Repayments", href: "/repayments", icon: Wallet },
-  { title: "Reports", href: "/reports", icon: FileText },
-  { title: "Setup", href: "/setup", icon: Settings2 },
+  { title: "Dashboard", href: "/en", icon: LayoutDashboard },
+  { title: "Clients", href: "/en/clients", icon: Users },
+  { title: "Loans", href: "/en/loans", icon: Banknote },
+  { title: "New Loan", href: "/en/new-loan", icon: Plus },
+  { title: "Repayments", href: "/en/repayments", icon: Wallet },
+  { title: "Reports", href: "/en/reports", icon: FileText },
+  { title: "Setup", href: "/en/setup", icon: Settings2 },
 ];
 
 export function AppSidebar() {

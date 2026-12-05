@@ -50,7 +50,7 @@ async function NewLoan({
         <h1 className="text-2xl font-bold">New Loan</h1>
         <p className="text-sm text-muted-foreground">
           Client not listed?{" "}
-          <Link href="/clients" className="underline">
+          <Link href="/en/clients" className="underline">
             Register the client first
           </Link>
           .

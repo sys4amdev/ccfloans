@@ -80,7 +80,7 @@ async function Reports({
                   nativeButton={false}
                   render={
                     <Link
-                      href={`/reports?${query(k)}`}
+                      href={`/en/reports?${query(k)}`}
                       aria-current={k === key ? "page" : undefined}
                     >
                       {reportInfo[k].label}
@@ -124,7 +124,7 @@ async function Reports({
               {presetRanges(today).map((p) => (
                 <Link
                   key={p.label}
-                  href={`/reports?${query(key, p.range)}`}
+                  href={`/en/reports?${query(key, p.range)}`}
                   className="underline"
                 >
                   {p.label}

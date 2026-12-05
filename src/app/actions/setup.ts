@@ -54,7 +54,7 @@ export async function addBusinessBankAccount(
 
     await createBusinessBankAccount(validated.data);
 
-    revalidatePath("/setup");
+    revalidatePath("/en/setup");
 
     return {
       success: true,

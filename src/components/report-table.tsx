@@ -26,7 +26,7 @@ function Cell({ kind, value }: { kind: CellKind; value: string }) {
       return <>{formatDateTime(new Date(value))}</>;
     case "loan":
       return (
-        <Link href={`/loans/${value}`} className="font-mono underline">
+        <Link href={`/en/loans/${value}`} className="font-mono underline">
           {value.slice(0, 8)}
         </Link>
       );

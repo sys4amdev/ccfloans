@@ -120,7 +120,7 @@ export async function CarryForwardSection({
                   {" "}
                   to{" "}
                   <Link
-                    href={`/loans/${nextLoan.id}`}
+                    href={`/en/loans/${nextLoan.id}`}
                     className="font-mono underline"
                   >
                     Loan {nextLoan.id.slice(0, 8)}
@@ -146,7 +146,7 @@ export async function CarryForwardSection({
             <dl>
               <Row label="Carried from">
                 <Link
-                  href={`/loans/${loan.previousLoanId}`}
+                  href={`/en/loans/${loan.previousLoanId}`}
                   className="font-mono underline"
                 >
                   Loan {loan.previousLoanId.slice(0, 8)}

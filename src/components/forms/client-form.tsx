@@ -67,7 +67,7 @@ export function DuplicateWarning({
         <ul className="list-disc pl-5">
           {duplicates.map((d) => (
             <li key={d.id}>
-              <Link href={`/clients/${d.id}`} className="underline">
+              <Link href={`/en/clients/${d.id}`} className="underline">
                 {d.fullName}
               </Link>{" "}
               ({d.phone}){d.archived ? " – archived" : ""}
@@ -148,7 +148,7 @@ export function ClientFormDialog(
         setOpen(false);
         setDuplicates(null);
         if (client) router.refresh();
-        else router.push(`/clients/${result.id}`);
+        else router.push(`/en/clients/${result.id}`);
         return;
       }
       if (result.duplicates) {

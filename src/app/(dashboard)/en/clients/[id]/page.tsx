@@ -151,7 +151,7 @@ async function ClientProfile({ params }: { params: Promise<{ id: string }> }) {
               variant="slide"
               nativeButton={false}
               render={
-                <Link href={`/new-loan?clientId=${client.id}`}>
+                <Link href={`/en/new-loan?clientId=${client.id}`}>
                   New Loan <MoveDownLeft />
                 </Link>
               }
@@ -298,7 +298,7 @@ async function ClientProfile({ params }: { params: Promise<{ id: string }> }) {
                   <TableRow key={l.id}>
                     <TableCell>
                       <Link
-                        href={`/loans/${l.id}`}
+                        href={`/en/loans/${l.id}`}
                         className="font-mono underline"
                       >
                         {l.id.slice(0, 8)}
@@ -350,7 +350,7 @@ async function ClientProfile({ params }: { params: Promise<{ id: string }> }) {
                   <TableCell>{formatDate(r.transactionDate)}</TableCell>
                   <TableCell>
                     <Link
-                      href={`/loans/${r.loanId}`}
+                      href={`/en/loans/${r.loanId}`}
                       className="font-mono underline"
                     >
                       {r.loanId.slice(0, 8)}

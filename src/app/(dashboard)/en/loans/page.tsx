@@ -100,7 +100,7 @@ async function Loans({
     if (f !== "All") params.set("status", f);
     if (p > 1) params.set("page", String(p));
     const s = params.toString();
-    return `/loans${s ? `?${s}` : ""}`;
+    return `/en/loans${s ? `?${s}` : ""}`;
   };
 
   return (
@@ -110,7 +110,7 @@ async function Loans({
         <Button
           nativeButton={false}
           variant="slide"
-          render={<Link href="/new-loan">New Loan</Link>}
+          render={<Link href="/en/new-loan">New Loan</Link>}
         />
       </div>
 
@@ -153,12 +153,18 @@ async function Loans({
             {visible.map((l) => (
               <TableRow key={l.id}>
                 <TableCell>
-                  <Link href={`/loans/${l.id}`} className="font-mono underline">
+                  <Link
+                    href={`/en/loans/${l.id}`}
+                    className="font-mono underline"
+                  >
                     {l.id.slice(0, 8)}
                   </Link>
                 </TableCell>
                 <TableCell>
-                  <Link href={`/clients/${l.clientId}`} className="underline">
+                  <Link
+                    href={`/en/clients/${l.clientId}`}
+                    className="underline"
+                  >
                     {l.clientName}
                   </Link>
                 </TableCell>

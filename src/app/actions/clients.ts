@@ -64,8 +64,8 @@ function isUniqueViolation(e: unknown): boolean {
 }
 
 function refresh(clientId: string) {
-  revalidatePath("/clients");
-  revalidatePath(`/clients/${clientId}`);
+  revalidatePath("/en/clients");
+  revalidatePath(`/en/clients/${clientId}`);
 }
 
 function detailsRow(v: ClientFormValues) {

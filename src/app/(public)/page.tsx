@@ -9,17 +9,24 @@ export default function HomePage() {
   return (
     <>
       {/* Pinned background image, behind everything */}
+
       <div className="pointer-events-none fixed inset-x-0 top-0 z-0">
-        <div className="mx-auto h-100 max-w-7xl overflow-hidden sm:h-130">
+        <div className="mx-auto h-100 max-w-7xl overflow-hidden rounded-2xl sm:h-130">
           <div className="relative h-full w-full">
-            <Image
-              src="/images/high-angle-small-tree-stack-coins.jpg"
-              alt="Financial assistance"
-              fill
-              priority
-              sizes="(min-width: 1280px) 1280px, 100vw"
-              className="object-cover object-center"
+            <video
+              src="/videos/rain-leaves-green-leaves.mp4"
+              poster="/images/cute-beeeater-colorful-bird-sitting-on-the-tree-branch-with-blurred-background.jpg"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              aria-hidden="true"
+              className="absolute inset-0 h-full w-full object-cover object-bottom"
             />
+
+            {/* Gradient overlay */}
+            <div className="absolute inset-0 z-10 rounded-2xl bg-linear-to-t from-emerald-950/60 via-emerald-800/20 to-emerald-800/10" />
           </div>
         </div>
       </div>
@@ -55,7 +62,7 @@ export default function HomePage() {
                   variant="slide"
                   render={
                     <Link
-                      href="/apply-for-loan"
+                      href="/existing-client"
                       className="flex items-center gap-2 text-xl font-semibold"
                     >
                       Apply now <MoveUpRight className="size-5" />
@@ -105,10 +112,10 @@ export default function HomePage() {
                     variant="slide"
                     render={
                       <Link
-                        href="/apply-for-loan"
+                        href="/new-client"
                         className="flex items-center gap-2 text-xl font-semibold"
                       >
-                        Talk to us
+                        Register Today
                         <MoveUpRight className="size-5" />
                       </Link>
                     }

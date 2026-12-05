@@ -171,8 +171,8 @@ export async function sendLoanEmail(
       console.error("Email history could not be saved");
     }
 
-    revalidatePath(`/loans/${id.data}`);
-    revalidatePath("/clients/[id]", "page");
+    revalidatePath(`/en/loans/${id.data}`);
+    revalidatePath("/en/clients/[id]", "page");
 
     if (!result.ok) {
       return fail(

@@ -392,7 +392,7 @@ export function ConfirmCarryForwardDialog({
       });
       if (r.ok) {
         setOpen(false);
-        router.push(`/loans/${r.id}`);
+        router.push(`/en/loans/${r.id}`);
       } else setError(r.error);
     } catch {
       setError(GENERIC_ERROR);
