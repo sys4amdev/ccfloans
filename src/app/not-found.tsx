@@ -1,29 +1,20 @@
-// src/app/not-found.tsx
-
-"use client";
-
-import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
-export default function NotFoundPage({
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function NotFoundPage() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-4 text-center">
-      <h1 className="text-2xl font-bold">Something went wrong</h1>
+      <h1 className="text-2xl font-bold">Page Not Found</h1>
       <p className="max-w-md text-muted-foreground">
-        The page could not be loaded. Please try again. If it keeps happening,
-        check your connection or come back in a few minutes.
+        Sorry, the page you&apos;re looking for doesn&apos;t exist or may have
+        been moved.
       </p>
-      <Button onClick={reset}>Try again</Button>
+
       <Button
-        variant="link"
+        variant="slide"
         nativeButton={false}
         render={<Link href="/">Return to home page</Link>}
-      />{" "}
+      ></Button>
     </main>
   );
 }

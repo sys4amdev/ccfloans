@@ -241,7 +241,7 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
               </Detail>
               <Detail label="Client">
                 {client ? (
-                  <Link href={`/clients/${client.id}`} className="underline">
+                  <Link href={`/en/clients/${client.id}`} className="underline">
                     {client.fullName}
                   </Link>
                 ) : (
@@ -273,7 +273,7 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
               <Detail label="Previous Loan">
                 {loan.previousLoanId ? (
                   <Link
-                    href={`/loans/${loan.previousLoanId}`}
+                    href={`/en/loans/${loan.previousLoanId}`}
                     className="font-mono underline"
                   >
                     {loan.previousLoanId.slice(0, 8)}

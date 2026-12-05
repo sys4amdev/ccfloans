@@ -156,7 +156,7 @@ async function Repayments({
           </Button>
         </form>
         {q && (
-          <Link href="/repayments" className="text-sm underline">
+          <Link href="/en/repayments" className="text-sm underline">
             Clear search
           </Link>
         )}
@@ -197,7 +197,7 @@ async function Repayments({
                   <TableRow key={l.id}>
                     <TableCell>
                       <Link
-                        href={`/clients/${l.clientId}`}
+                        href={`/en/clients/${l.clientId}`}
                         className="underline"
                       >
                         {l.clientName}
@@ -205,7 +205,7 @@ async function Repayments({
                     </TableCell>
                     <TableCell>
                       <Link
-                        href={`/loans/${l.id}`}
+                        href={`/en/loans/${l.id}`}
                         className="font-mono underline"
                       >
                         {l.id.slice(0, 8)}
@@ -277,13 +277,16 @@ async function Repayments({
                 <TableRow key={r.id}>
                   <TableCell>{formatDate(r.transactionDate)}</TableCell>
                   <TableCell>
-                    <Link href={`/clients/${r.clientId}`} className="underline">
+                    <Link
+                      href={`/en/clients/${r.clientId}`}
+                      className="underline"
+                    >
                       {r.clientName}
                     </Link>
                   </TableCell>
                   <TableCell>
                     <Link
-                      href={`/loans/${r.loanId}`}
+                      href={`/en/loans/${r.loanId}`}
                       className="font-mono underline"
                     >
                       {r.loanId.slice(0, 8)}
@@ -294,7 +297,7 @@ async function Repayments({
                   <TableCell>{r.referenceNumber || "—"}</TableCell>
                   <TableCell>
                     <Link
-                      href={`/loans/${r.loanId}#documents`}
+                      href={`/en/loans/${r.loanId}#documents`}
                       className="underline"
                     >
                       Add or view

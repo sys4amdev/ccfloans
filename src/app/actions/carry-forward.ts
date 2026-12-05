@@ -42,11 +42,11 @@ function isUniqueViolation(e: unknown): boolean {
 }
 
 function refresh(loanId: string) {
-  revalidatePath("/loans");
-  revalidatePath(`/loans/${loanId}`);
-  revalidatePath("/clients/[id]", "page");
-  revalidatePath("/repayments");
-  revalidatePath("/dashboard");
+  revalidatePath("/en/loans");
+  revalidatePath(`/en/loans/${loanId}`);
+  revalidatePath("/en/clients/[id]", "page");
+  revalidatePath("/en/repayments");
+  revalidatePath("/en");
 }
 
 async function readState(tx: Tx, loanId: string) {

@@ -95,7 +95,7 @@ export function LoanForm({
     setServerError(null);
     try {
       const r = await createLoan(values);
-      if (r.ok) router.push(`/loans/${r.id}`);
+      if (r.ok) router.push(`/en/loans/${r.id}`);
       else setServerError(r.error);
     } catch {
       setServerError("Something went wrong. Please try again.");
@@ -232,7 +232,7 @@ export function LoanForm({
                 <Button
                   nativeButton={false}
                   variant="outline"
-                  render={<Link href="/loans">Cancel</Link>}
+                  render={<Link href="/en/loans">Cancel</Link>}
                 />
 
                 <Button variant="slide" type="submit" disabled={isSubmitting}>

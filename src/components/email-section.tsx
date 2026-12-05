@@ -25,7 +25,7 @@ export async function EmailSection({ loan }: { loan: Loan }) {
         {!email ? (
           <p>
             This client has no email address.{" "}
-            <Link href={`/clients/${loan.clientId}`} className="underline">
+            <Link href={`/en/clients/${loan.clientId}`} className="underline">
               Add one on the client page
             </Link>{" "}
             to send emails.

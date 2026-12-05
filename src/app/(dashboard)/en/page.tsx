@@ -77,7 +77,7 @@ function OpenLoanList({
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-lg font-semibold">{title}</h2>
         <Link
-          href={`/reports?report=${reportKey}`}
+          href={`/en/reports?report=${reportKey}`}
           className="text-sm underline"
         >
           {loans.length > shown.length
@@ -104,12 +104,18 @@ function OpenLoanList({
             {shown.map((l) => (
               <TableRow key={l.id}>
                 <TableCell>
-                  <Link href={`/clients/${l.clientId}`} className="underline">
+                  <Link
+                    href={`/en/clients/${l.clientId}`}
+                    className="underline"
+                  >
                     {l.clientName}
                   </Link>
                 </TableCell>
                 <TableCell>
-                  <Link href={`/loans/${l.id}`} className="font-mono underline">
+                  <Link
+                    href={`/en/loans/${l.id}`}
+                    className="font-mono underline"
+                  >
                     {l.id.slice(0, 8)}
                   </Link>
                 </TableCell>
@@ -181,22 +187,22 @@ async function Dashboard() {
           <Button
             variant="slide"
             nativeButton={false}
-            render={<Link href="/clients?new=1">Register Client</Link>}
+            render={<Link href="/en/clients?new=1">Register Client</Link>}
           />
 
           <Button
             variant="slide"
             nativeButton={false}
-            render={<Link href="/new-loan">Create New Loan</Link>}
+            render={<Link href="/en/new-loan">Create New Loan</Link>}
           />
 
           <Button
             variant="slide"
             nativeButton={false}
-            render={<Link href="/repayments">Record Payment</Link>}
+            render={<Link href="/en/repayments">Record Payment</Link>}
           />
         </div>
-        <form method="get" action="/clients" className="flex max-w-xl gap-2">
+        <form method="get" action="/en/clients" className="flex max-w-xl gap-2">
           <Input
             name="q"
             placeholder="Search clients by name, phone or email"
@@ -224,7 +230,7 @@ async function Dashboard() {
       <section className="space-y-2">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-lg font-semibold">Recent Repayments</h2>
-          <Link href="/repayments" className="text-sm underline">
+          <Link href="/en/repayments" className="text-sm underline">
             Open Repayments
           </Link>
         </div>
@@ -248,13 +254,16 @@ async function Dashboard() {
                 <TableRow key={r.id}>
                   <TableCell>{formatDate(r.date)}</TableCell>
                   <TableCell>
-                    <Link href={`/clients/${r.clientId}`} className="underline">
+                    <Link
+                      href={`/en/clients/${r.clientId}`}
+                      className="underline"
+                    >
                       {r.clientName}
                     </Link>
                   </TableCell>
                   <TableCell>
                     <Link
-                      href={`/loans/${r.loanId}`}
+                      href={`/en/loans/${r.loanId}`}
                       className="font-mono underline"
                     >
                       {r.loanId.slice(0, 8)}
@@ -272,7 +281,7 @@ async function Dashboard() {
       <section className="space-y-2">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-lg font-semibold">Recently Created Loans</h2>
-          <Link href="/loans" className="text-sm underline">
+          <Link href="/en/loans" className="text-sm underline">
             Open Loans
           </Link>
         </div>
@@ -297,13 +306,16 @@ async function Dashboard() {
                 <TableRow key={l.id}>
                   <TableCell>{formatDate(l.createdAt)}</TableCell>
                   <TableCell>
-                    <Link href={`/clients/${l.clientId}`} className="underline">
+                    <Link
+                      href={`/en/clients/${l.clientId}`}
+                      className="underline"
+                    >
                       {l.clientName}
                     </Link>
                   </TableCell>
                   <TableCell>
                     <Link
-                      href={`/loans/${l.id}`}
+                      href={`/en/loans/${l.id}`}
                       className="font-mono underline"
                     >
                       {l.id.slice(0, 8)}

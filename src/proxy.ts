@@ -10,8 +10,7 @@ const publicRoutes = [
   "/privacy-policy",
 ];
 
-// Anything under these prefixes requires a signed-in user.
-const protectedPrefixes = ["/en"];
+const protectedPrefixes = ["/en", "/actions", "/api"];
 
 const isPublicRoute = (pathname: string) =>
   publicRoutes.some((route) => {
@@ -27,11 +26,15 @@ const isProtectedRoute = (pathname: string) =>
 export default clerkMiddleware(async (auth, req: NextRequest) => {
   const { pathname } = req.nextUrl;
 
-  if (isProtectedRoute(pathname)) {
-    await auth.protect(); // signed-out → /sign-in ; signed-in w/ unmet checks → 404
+  // Explicitly allow public pages
+  if (isPublicRoute(pathname)) {
+    return;
   }
-  // Everything else (public routes AND unknown paths) passes through.
-  // Unknown paths render not-found.tsx naturally.
+
+  // Protect dashboard, server actions and API endpoints
+  if (isProtectedRoute(pathname)) {
+    await auth.protect();
+  }
 });
 
 export const config = {

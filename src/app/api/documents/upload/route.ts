@@ -160,7 +160,7 @@ export async function POST(request: Request) {
     return reply("Only PDF, JPG, PNG or WebP files are allowed.", 415);
 
   const fileName = buildFileName(file.name, detected.ext);
-  const key = `clients/${t.clientId}/${t.loanId ?? "client"}/${randomUUID()}.${detected.ext}`;
+  const key = `/en/clients/${t.clientId}/${t.loanId ?? "client"}/${randomUUID()}.${detected.ext}`;
 
   try {
     await putObject(key, bytes, detected.mime);
@@ -201,8 +201,8 @@ export async function POST(request: Request) {
       return doc.id;
     });
 
-    if (t.loanId) revalidatePath(`/loans/${t.loanId}`);
-    revalidatePath(`/clients/${t.clientId}`);
+    if (t.loanId) revalidatePath(`/en/loans/${t.loanId}`);
+    revalidatePath(`/en/clients/${t.clientId}`);
     return NextResponse.json({ ok: true, id, fileName });
   } catch {
     // Do not leave an unrecorded file behind

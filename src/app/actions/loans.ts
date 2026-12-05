@@ -44,10 +44,10 @@ function isUniqueViolation(e: unknown): boolean {
 }
 
 function refresh(loanId: string, clientId?: string) {
-  revalidatePath("/loans");
-  revalidatePath(`/loans/${loanId}`);
-  revalidatePath("/dashboard");
-  if (clientId) revalidatePath(`/clients/${clientId}`);
+  revalidatePath("/en/loans");
+  revalidatePath(`/en/loans/${loanId}`);
+  revalidatePath("/en");
+  if (clientId) revalidatePath(`/en/clients/${clientId}`);
 }
 
 export async function createLoan(input: unknown): Promise<LoanActionResult> {

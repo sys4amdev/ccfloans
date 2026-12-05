@@ -102,7 +102,7 @@ async function Clients({
     if (archived) params.set("archived", "1");
     if (p > 1) params.set("page", String(p));
     const s = params.toString();
-    return `/clients${s ? `?${s}` : ""}`;
+    return `/en/clients${s ? `?${s}` : ""}`;
   };
 
   return (
@@ -131,7 +131,7 @@ async function Clients({
         </Link>
         {q && (
           <Link
-            href={showArchived ? "/clients?archived=1" : "/clients"}
+            href={showArchived ? "/en/clients?archived=1" : "/en/clients"}
             className="underline"
           >
             Clear search
@@ -161,7 +161,7 @@ async function Clients({
               <TableRow key={c.id}>
                 <TableCell>
                   <Link
-                    href={`/clients/${c.id}`}
+                    href={`/en/clients/${c.id}`}
                     className="font-medium underline"
                   >
                     {c.fullName}
