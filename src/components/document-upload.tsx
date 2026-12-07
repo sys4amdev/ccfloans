@@ -300,12 +300,12 @@ export function DocumentUploadForm({
       </div>
 
       {/* Submit */}
-      <div className="border-t pt-4">
+      <div className="border-t py-4">
         <Button
           variant="slide"
           type="submit"
           disabled={busy}
-          className="h-11 w-full"
+          className="h-11 w-full sm:w-xs"
         >
           {busy ? (
             <>
@@ -320,7 +320,7 @@ export function DocumentUploadForm({
           )}
         </Button>
 
-        <p className="mt-2 text-center text-xs text-muted-foreground">
+        <p className="mt-2  text-xs text-muted-foreground">
           Ensure the document belongs to the correct client or loan.
         </p>
       </div>
