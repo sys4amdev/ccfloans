@@ -12,6 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { ArrowLeftRight } from "lucide-react";
 
 const rightAligned = (kind: CellKind) => kind === "money" || kind === "int";
 
@@ -52,57 +53,70 @@ export function ReportTable({
     );
   }
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          {columns.map((c) => (
-            <TableHead
-              key={c.label}
-              className={rightAligned(c.kind) ? "text-right" : undefined}
-            >
-              {c.label}
-            </TableHead>
-          ))}
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {rows.map((r, i) => (
-          <TableRow key={i}>
-            {columns.map((c, j) => (
-              <TableCell
-                key={c.label}
-                className={
-                  rightAligned(c.kind) ? "text-right tabular-nums" : undefined
-                }
-              >
-                <Cell kind={c.kind} value={r[j] ?? ""} />
-              </TableCell>
+    <div className="w-full space-y-2">
+      <div className="w-full overflow-x-auto rounded-lg border">
+        <Table>
+          <TableHeader className="bg-muted/50">
+            <TableRow>
+              {columns.map((c) => (
+                <TableHead
+                  key={c.label}
+                  className={`whitespace-nowrap ${
+                    rightAligned(c.kind) ? "text-right" : ""
+                  }`}
+                >
+                  {c.label}
+                </TableHead>
+              ))}
+            </TableRow>
+          </TableHeader>
+
+          <TableBody>
+            {rows.map((r, i) => (
+              <TableRow key={i} className="hover:bg-muted/30">
+                {columns.map((c, j) => (
+                  <TableCell
+                    key={c.label}
+                    className={`whitespace-nowrap ${
+                      rightAligned(c.kind) ? "text-right tabular-nums" : ""
+                    }`}
+                  >
+                    <Cell kind={c.kind} value={r[j] ?? ""} />
+                  </TableCell>
+                ))}
+              </TableRow>
             ))}
-          </TableRow>
-        ))}
-      </TableBody>
-      {totalRow && (
-        <TableFooter>
-          <TableRow>
-            {columns.map((c, j) => (
-              <TableCell
-                key={c.label}
-                className={
-                  rightAligned(c.kind)
-                    ? "text-right font-semibold tabular-nums"
-                    : "font-semibold"
-                }
-              >
-                {totalRow[j] === ""
-                  ? ""
-                  : c.kind === "money"
-                    ? formatKina(totalRow[j])
-                    : totalRow[j]}
-              </TableCell>
-            ))}
-          </TableRow>
-        </TableFooter>
-      )}
-    </Table>
+          </TableBody>
+
+          {totalRow && (
+            <TableFooter>
+              <TableRow className="border-t-2 bg-muted/50">
+                {columns.map((c, j) => (
+                  <TableCell
+                    key={c.label}
+                    className={`whitespace-nowrap font-semibold ${
+                      rightAligned(c.kind) ? "text-right tabular-nums" : ""
+                    }`}
+                  >
+                    {totalRow[j] === ""
+                      ? ""
+                      : c.kind === "money"
+                        ? formatKina(totalRow[j])
+                        : totalRow[j]}
+                  </TableCell>
+                ))}
+              </TableRow>
+            </TableFooter>
+          )}
+        </Table>
+      </div>
+
+      <p className="text-xs text-muted-foreground sm:hidden">
+        <span className="inline-flex items-center gap-1">
+          <ArrowLeftRight className="size-3.5" aria-hidden />
+          Swipe horizontally to view all columns
+        </span>
+      </p>
+    </div>
   );
 }

@@ -45,22 +45,31 @@ async function NewLoan({
     : "";
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">New Loan</h1>
-        <p className="text-sm text-muted-foreground">
+    <div className="mx-auto w-full min-w-0 space-y-5 pb-6 sm:space-y-6">
+      <div className="space-y-2">
+        <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
+          New Loan
+        </h1>
+
+        <p className="text-sm leading-relaxed text-muted-foreground">
           Client not listed?{" "}
-          <Link href="/en/clients" className="underline">
+          <Link
+            href="/en/clients"
+            className="font-medium text-foreground underline underline-offset-4"
+          >
             Register the client first
           </Link>
           .
         </p>
       </div>
-      <LoanForm
-        clients={rows}
-        today={todayPng()}
-        defaultClientId={preselected}
-      />
+
+      <div className="min-w-0">
+        <LoanForm
+          clients={rows}
+          today={todayPng()}
+          defaultClientId={preselected}
+        />
+      </div>
     </div>
   );
 }

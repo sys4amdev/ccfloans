@@ -24,7 +24,13 @@ const styles: Record<DisplayStatus, string> = {
 
 export function StatusBadge({ status }: { status: DisplayStatus }) {
   return (
-    <Badge variant="outline" className={cn("font-medium", styles[status])}>
+    <Badge
+      variant="outline"
+      className={cn(
+        "inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold tracking-tight",
+        styles[status],
+      )}
+    >
       {status === "RolledOver" ? "Rolled Over" : status}
     </Badge>
   );

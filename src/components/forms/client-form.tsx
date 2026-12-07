@@ -61,28 +61,62 @@ export function DuplicateWarning({
   onConfirm: () => void;
 }) {
   return (
-    <Alert role="alert">
-      <AlertTitle>A similar client already exists</AlertTitle>
-      <AlertDescription className="space-y-3">
-        <ul className="list-disc pl-5">
+    <Alert role="alert" className="min-w-0 space-y-3 p-4">
+      <AlertTitle className="text-sm font-semibold leading-relaxed">
+        A similar client already exists
+      </AlertTitle>
+
+      <AlertDescription className="space-y-4">
+        {/* Matching Clients */}
+        <ul className="min-w-0 space-y-2">
           {duplicates.map((d) => (
-            <li key={d.id}>
-              <Link href={`/en/clients/${d.id}`} className="underline">
+            <li
+              key={d.id}
+              className="flex min-w-0 flex-col gap-1 rounded-lg border bg-background/50 p-3"
+            >
+              <Link
+                href={`/en/clients/${d.id}`}
+                className="w-fit wrap-break-word font-medium text-foreground underline underline-offset-4"
+              >
                 {d.fullName}
-              </Link>{" "}
-              ({d.phone}){d.archived ? " – archived" : ""}
+              </Link>
+
+              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                <span>{d.phone}</span>
+                {d.archived && (
+                  <span className="rounded-md bg-muted px-2 py-0.5 font-medium">
+                    Archived
+                  </span>
+                )}
+              </div>
             </li>
           ))}
         </ul>
-        <p>
-          The phone number or account number matches. Is this a different
-          person?
+
+        {/* Explanation */}
+        <p className="text-sm leading-relaxed">
+          The phone number or account number matches an existing client. Are you
+          sure this is a different person?
         </p>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" onClick={onBack} disabled={busy}>
+
+        {/* Actions */}
+        <div className="flex flex-col-reverse gap-2 border-t pt-3 sm:flex-row sm:justify-end">
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-10 w-full sm:w-auto"
+            onClick={onBack}
+            disabled={busy}
+          >
             Go back
           </Button>
-          <Button size="sm" onClick={onConfirm} disabled={busy}>
+
+          <Button
+            size="sm"
+            className="h-10 w-full sm:w-auto"
+            onClick={onConfirm}
+            disabled={busy}
+          >
             {confirmLabel}
           </Button>
         </div>
@@ -168,175 +202,257 @@ export function ClientFormDialog(
       <DialogTrigger
         render={
           client ? (
-            <Button variant="outline">
-              <Pencil aria-hidden /> Edit
+            <Button variant="outline" className="w-full sm:w-auto">
+              <Pencil aria-hidden />
+              Edit
             </Button>
           ) : (
-            <Button variant="slide">
-              <Plus aria-hidden /> Register Client
+            <Button variant="slide" className="w-full sm:w-auto">
+              <Plus aria-hidden />
+              Register Client
             </Button>
           )
         }
       />
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>
+
+      <DialogContent className="flex h-dvh max-h-dvh w-full max-w-full flex-col gap-0 overflow-hidden rounded-none p-0 sm:h-auto sm:max-h-[90vh] sm:max-w-lg sm:rounded-xl">
+        {/* Header */}
+        <DialogHeader className="shrink-0 space-y-1 border-b px-4 py-4 text-left sm:px-6">
+          <DialogTitle className="text-lg">
             {client ? "Edit Client Details" : "Register Client"}
           </DialogTitle>
-          <DialogDescription>
+
+          <DialogDescription className="text-sm leading-relaxed">
             Fields marked optional can be left empty.
             {client && " Bank accounts are managed on the client page."}
           </DialogDescription>
         </DialogHeader>
 
-        {duplicates && (
-          <DuplicateWarning
-            duplicates={duplicates}
-            busy={saving}
-            confirmLabel={client ? "Save anyway" : "Register anyway"}
-            onBack={() => setDuplicates(null)}
-            onConfirm={() => save(getValues(), true)}
-          />
-        )}
+        {/* Scrollable Form Content */}
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6">
+          <div className="space-y-4">
+            {/* Duplicate Warning */}
+            {duplicates && (
+              <DuplicateWarning
+                duplicates={duplicates}
+                busy={saving}
+                confirmLabel={client ? "Save anyway" : "Register anyway"}
+                onBack={() => setDuplicates(null)}
+                onConfirm={() => save(getValues(), true)}
+              />
+            )}
 
-        {serverError && (
-          <Alert variant="destructive" role="alert">
-            <AlertDescription>{serverError}</AlertDescription>
-          </Alert>
-        )}
+            {/* Server Error */}
+            {serverError && (
+              <Alert variant="destructive" role="alert">
+                <AlertDescription>{serverError}</AlertDescription>
+              </Alert>
+            )}
 
-        <form
-          onSubmit={handleSubmit((v) => save(v, false))}
-          noValidate
-          className="space-y-4"
-        >
-          <Field
-            id="client-fullName"
-            label="Full name"
-            error={errors.fullName?.message}
-          >
-            <Input autoComplete="off" {...reg("fullName")} />
-          </Field>
-          <Field
-            id="client-phone"
-            label="Phone number"
-            error={errors.phone?.message}
-          >
-            <Input
-              type="tel"
-              inputMode="tel"
-              autoComplete="off"
-              {...reg("phone")}
-            />
-          </Field>
-          <Field
-            id="client-email"
-            label="Email"
-            optional
-            error={errors.email?.message}
-          >
-            <Input
-              type="email"
-              inputMode="email"
-              autoComplete="off"
-              {...reg("email")}
-            />
-          </Field>
-          <Field
-            id="client-address"
-            label="Address"
-            optional
-            error={errors.address?.message}
-          >
-            <Input autoComplete="off" {...reg("address")} />
-          </Field>
-          <Field
-            id="client-company"
-            label="Company or workplace"
-            optional
-            error={errors.company?.message}
-          >
-            <Input autoComplete="off" {...reg("company")} />
-          </Field>
-          <Field
-            id="client-location"
-            label="Location"
-            optional
-            error={errors.location?.message}
-          >
-            <Input autoComplete="off" {...reg("location")} />
-          </Field>
-          <Field
-            id="client-notes"
-            label="Notes"
-            optional
-            error={errors.notes?.message}
-          >
-            <Textarea rows={3} {...reg("notes")} />
-          </Field>
+            <form
+              id="client-form"
+              onSubmit={handleSubmit((v) => save(v, false))}
+              noValidate
+              className="space-y-5"
+            >
+              {/* Personal Information */}
+              <div className="space-y-4">
+                <div className="border-b pb-2">
+                  <h3 className="text-sm font-semibold">
+                    Personal Information
+                  </h3>
+                  <p className="text-xs text-muted-foreground">
+                    Enter the client&apos;s contact details.
+                  </p>
+                </div>
 
-          {!client && (
-            <fieldset className="space-y-4 rounded-lg border p-4">
-              <legend className="px-1 font-semibold">
-                Bank account (optional)
-              </legend>
-              <p className="text-sm text-muted-foreground">
-                Leave this section empty if the client has no bank account yet.
-                You can add accounts later.
-              </p>
-              <Field
-                id="client-bankName"
-                label="Bank name"
-                error={errors.bankName?.message}
-              >
-                <Input autoComplete="off" {...reg("bankName")} />
-              </Field>
-              <Field
-                id="client-accountName"
-                label="Account name"
-                error={errors.accountName?.message}
-              >
-                <Input autoComplete="off" {...reg("accountName")} />
-              </Field>
-              <Field
-                id="client-accountNumber"
-                label="Account number"
-                error={errors.accountNumber?.message}
-              >
-                <Input
-                  inputMode="numeric"
-                  autoComplete="off"
-                  {...reg("accountNumber")}
-                />
-              </Field>
-              <Field
-                id="client-branch"
-                label="Branch"
-                optional
-                error={errors.branch?.message}
-              >
-                <Input autoComplete="off" {...reg("branch")} />
-              </Field>
-            </fieldset>
-          )}
+                <Field
+                  id="client-fullName"
+                  label="Full name"
+                  error={errors.fullName?.message}
+                >
+                  <Input
+                    autoComplete="name"
+                    className="h-11"
+                    {...reg("fullName")}
+                  />
+                </Field>
 
+                <Field
+                  id="client-phone"
+                  label="Phone number"
+                  error={errors.phone?.message}
+                >
+                  <Input
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    className="h-11"
+                    {...reg("phone")}
+                  />
+                </Field>
+
+                <Field
+                  id="client-email"
+                  label="Email"
+                  optional
+                  error={errors.email?.message}
+                >
+                  <Input
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    className="h-11"
+                    {...reg("email")}
+                  />
+                </Field>
+              </div>
+
+              {/* Address and Employment */}
+              <div className="space-y-4">
+                <div className="border-b pb-2">
+                  <h3 className="text-sm font-semibold">Additional Details</h3>
+                  <p className="text-xs text-muted-foreground">
+                    Address, workplace and location information.
+                  </p>
+                </div>
+
+                <Field
+                  id="client-address"
+                  label="Address"
+                  optional
+                  error={errors.address?.message}
+                >
+                  <Input
+                    autoComplete="street-address"
+                    className="h-11"
+                    {...reg("address")}
+                  />
+                </Field>
+
+                <Field
+                  id="client-company"
+                  label="Company or workplace"
+                  optional
+                  error={errors.company?.message}
+                >
+                  <Input
+                    autoComplete="organization"
+                    className="h-11"
+                    {...reg("company")}
+                  />
+                </Field>
+
+                <Field
+                  id="client-location"
+                  label="Location"
+                  optional
+                  error={errors.location?.message}
+                >
+                  <Input className="h-11" {...reg("location")} />
+                </Field>
+
+                <Field
+                  id="client-notes"
+                  label="Notes"
+                  optional
+                  error={errors.notes?.message}
+                >
+                  <Textarea rows={3} {...reg("notes")} />
+                </Field>
+              </div>
+
+              {/* Optional Bank Account */}
+              {!client && (
+                <fieldset className="space-y-4 rounded-xl border p-4">
+                  <legend className="px-2 text-sm font-semibold">
+                    Bank Account (Optional)
+                  </legend>
+
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    Leave this section empty if the client has no bank account
+                    yet. You can add accounts later.
+                  </p>
+
+                  <Field
+                    id="client-bankName"
+                    label="Bank name"
+                    error={errors.bankName?.message}
+                  >
+                    <Input
+                      className="h-11"
+                      autoComplete="off"
+                      {...reg("bankName")}
+                    />
+                  </Field>
+
+                  <Field
+                    id="client-accountName"
+                    label="Account name"
+                    error={errors.accountName?.message}
+                  >
+                    <Input
+                      className="h-11"
+                      autoComplete="off"
+                      {...reg("accountName")}
+                    />
+                  </Field>
+
+                  <Field
+                    id="client-accountNumber"
+                    label="Account number"
+                    error={errors.accountNumber?.message}
+                  >
+                    <Input
+                      inputMode="numeric"
+                      autoComplete="off"
+                      className="h-11"
+                      {...reg("accountNumber")}
+                    />
+                  </Field>
+
+                  <Field
+                    id="client-branch"
+                    label="Branch"
+                    optional
+                    error={errors.branch?.message}
+                  >
+                    <Input
+                      className="h-11"
+                      autoComplete="off"
+                      {...reg("branch")}
+                    />
+                  </Field>
+                </fieldset>
+              )}
+            </form>
+          </div>
+        </div>
+
+        {/* Sticky Footer */}
+        <div className="shrink-0 border-t bg-background px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6">
           <Button
             variant="slide"
             type="submit"
-            className="w-full"
+            form="client-form"
+            className="h-11 w-full"
             disabled={saving}
           >
             {saving ? (
               <>
-                <Loader2 className="animate-spin" aria-hidden /> Saving…
+                <Loader2 className="size-4 animate-spin" aria-hidden />
+                Saving…
               </>
             ) : client ? (
               "Save changes"
             ) : (
-              "Register client"
+              <>
+                <Plus className="size-4" aria-hidden />
+                Register client
+              </>
             )}
           </Button>
-        </form>
+        </div>
       </DialogContent>
     </Dialog>
   );

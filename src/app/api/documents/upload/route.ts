@@ -164,11 +164,18 @@ export async function POST(request: Request) {
 
   try {
     await putObject(key, bytes, detected.mime);
-  } catch {
-    console.error("Document upload to storage failed");
+  } catch (error) {
+    console.error("Document upload to storage failed:", {
+      error,
+      message: error instanceof Error ? error.message : String(error),
+      stack: error instanceof Error ? error.stack : undefined,
+      key,
+      mimeType: detected.mime,
+      size: bytes.byteLength,
+    });
+
     return reply("Could not store the file. Please try again.", 502);
   }
-
   try {
     const id = await db.transaction(async (tx) => {
       const [doc] = await tx

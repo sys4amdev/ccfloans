@@ -110,29 +110,35 @@ export function LoanForm({
   });
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      className="w-full min-w-0 space-y-5 sm:space-y-6"
+    >
       {serverError && (
         <Alert variant="destructive" role="alert">
           <AlertDescription>{serverError}</AlertDescription>
         </Alert>
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
+      <div className="grid min-w-0 grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-5">
         {/* Loan Details */}
-        <div className="lg:col-span-3">
-          <Card>
-            <CardHeader>
-              <CardTitle>Loan Information</CardTitle>
-              <CardDescription>
+        <div className="min-w-0 lg:col-span-3">
+          <Card className="min-w-0">
+            <CardHeader className="space-y-1.5 p-4 sm:p-6">
+              <CardTitle className="text-lg sm:text-xl">
+                Loan Information
+              </CardTitle>
+              <CardDescription className="text-sm leading-relaxed">
                 Enter the client and loan details to create a new loan
                 application.
               </CardDescription>
             </CardHeader>
 
-            <CardContent>
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <CardContent className="space-y-5 p-4 pt-0 sm:space-y-6 sm:p-6 sm:pt-0">
+              <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
                 {/* Client */}
-                <div className="sm:col-span-2">
+                <div className="min-w-0 sm:col-span-2">
                   <Field
                     id="clientId"
                     label="Client"
@@ -167,59 +173,67 @@ export function LoanForm({
                 </div>
 
                 {/* Principal */}
-                <Field
-                  id="principalAmount"
-                  label="Principal Amount (K)"
-                  error={errors.principalAmount?.message}
-                >
-                  <Input
-                    inputMode="decimal"
-                    autoComplete="off"
-                    placeholder="1000.00"
-                    {...reg("principalAmount")}
-                  />
-                </Field>
+                <div className="min-w-0">
+                  <Field
+                    id="principalAmount"
+                    label="Principal Amount (K)"
+                    error={errors.principalAmount?.message}
+                  >
+                    <Input
+                      inputMode="decimal"
+                      autoComplete="off"
+                      placeholder="1000.00"
+                      {...reg("principalAmount")}
+                    />
+                  </Field>
+                </div>
 
                 {/* Interest */}
-                <Field
-                  id="interestRate"
-                  label="Interest Rate (%)"
-                  error={errors.interestRate?.message}
-                >
-                  <Input
-                    inputMode="decimal"
-                    autoComplete="off"
-                    placeholder="10"
-                    {...reg("interestRate")}
-                  />
-                </Field>
+                <div className="min-w-0">
+                  <Field
+                    id="interestRate"
+                    label="Interest Rate (%)"
+                    error={errors.interestRate?.message}
+                  >
+                    <Input
+                      inputMode="decimal"
+                      autoComplete="off"
+                      placeholder="10"
+                      {...reg("interestRate")}
+                    />
+                  </Field>
+                </div>
 
                 {/* Duration */}
-                <Field
-                  id="durationDays"
-                  label="Loan Duration (Days)"
-                  error={errors.durationDays?.message}
-                >
-                  <Input
-                    inputMode="numeric"
-                    autoComplete="off"
-                    placeholder="30"
-                    {...reg("durationDays")}
-                  />
-                </Field>
+                <div className="min-w-0">
+                  <Field
+                    id="durationDays"
+                    label="Loan Duration (Days)"
+                    error={errors.durationDays?.message}
+                  >
+                    <Input
+                      inputMode="numeric"
+                      autoComplete="off"
+                      placeholder="30"
+                      {...reg("durationDays")}
+                    />
+                  </Field>
+                </div>
 
                 {/* Issue Date */}
-                <Field
-                  id="issuedAt"
-                  label="Issue Date"
-                  error={errors.issuedAt?.message}
-                >
-                  <Input type="date" {...reg("issuedAt")} />
-                </Field>
+                <div className="min-w-0">
+                  <Field
+                    id="issuedAt"
+                    label="Issue Date"
+                    error={errors.issuedAt?.message}
+                  >
+                    <Input type="date" {...reg("issuedAt")} />
+                  </Field>
+                </div>
               </div>
 
               {/* Information */}
-              <div className="mt-6 rounded-lg border bg-muted/40 p-4">
+              <div className="rounded-lg border bg-muted/40 p-3.5 sm:p-4">
                 <p className="text-sm leading-relaxed text-muted-foreground">
                   This loan will initially be saved as a Draft. You can review
                   and approve it before recording the actual payout. All loan
@@ -228,14 +242,20 @@ export function LoanForm({
               </div>
 
               {/* Actions */}
-              <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+              <div className="flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:justify-end">
                 <Button
                   nativeButton={false}
                   variant="outline"
+                  className="w-full sm:w-auto"
                   render={<Link href="/en/loans">Cancel</Link>}
                 />
 
-                <Button variant="slide" type="submit" disabled={isSubmitting}>
+                <Button
+                  variant="slide"
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full sm:w-auto"
+                >
                   {isSubmitting ? (
                     <>
                       <Loader2
@@ -254,23 +274,25 @@ export function LoanForm({
         </div>
 
         {/* Calculation Preview */}
-        <div className="lg:col-span-2">
-          <Card className="lg:sticky lg:top-6">
-            <CardHeader>
-              <CardTitle>Calculation Preview</CardTitle>
-              <CardDescription>
+        <div className="min-w-0 lg:col-span-2">
+          <Card className="min-w-0 lg:sticky lg:top-6">
+            <CardHeader className="space-y-1.5 p-4 sm:p-6">
+              <CardTitle className="text-lg sm:text-xl">
+                Calculation Preview
+              </CardTitle>
+              <CardDescription className="text-sm leading-relaxed">
                 Estimated loan repayment breakdown.
               </CardDescription>
             </CardHeader>
 
-            <CardContent>
+            <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
               {preview ? (
                 <div className="space-y-5">
-                  <div className="rounded-xl bg-primary/5 p-5">
+                  <div className="rounded-xl bg-primary/5 p-4 sm:p-5">
                     <p className="text-sm text-muted-foreground">
                       Total Amount Due
                     </p>
-                    <p className="mt-2 text-3xl font-bold tracking-tight">
+                    <p className="mt-2 wrap-break-word text-2xl font-bold tracking-tight sm:text-3xl">
                       {formatKina(preview.totalDue)}
                     </p>
                   </div>
@@ -280,7 +302,7 @@ export function LoanForm({
                       <span className="text-sm text-muted-foreground">
                         Money Lent
                       </span>
-                      <span className="font-medium">
+                      <span className="text-right text-sm font-medium sm:text-base">
                         {formatKina(preview.principal)}
                       </span>
                     </div>
@@ -289,7 +311,7 @@ export function LoanForm({
                       <span className="text-sm text-muted-foreground">
                         Interest ({preview.interestRate}%)
                       </span>
-                      <span className="font-medium">
+                      <span className="text-right text-sm font-medium sm:text-base">
                         {formatKina(preview.interestAmount)}
                       </span>
                     </div>
@@ -298,12 +320,12 @@ export function LoanForm({
 
                     <div className="flex items-center justify-between gap-3">
                       <span className="font-semibold">Total Due</span>
-                      <span className="text-lg font-bold">
+                      <span className="text-right text-lg font-bold">
                         {formatKina(preview.totalDue)}
                       </span>
                     </div>
 
-                    <div className="rounded-lg border p-4">
+                    <div className="rounded-lg border p-3.5 sm:p-4">
                       <p className="text-sm text-muted-foreground">
                         Expected Repayment Date
                       </p>
@@ -319,12 +341,12 @@ export function LoanForm({
                   </p>
                 </div>
               ) : (
-                <div className="flex min-h-52 flex-col items-center justify-center text-center">
+                <div className="flex min-h-44 flex-col items-center justify-center px-3 py-6 text-center sm:min-h-52">
                   <div className="mb-3 rounded-full bg-muted p-4">
                     <Landmark className="size-7 text-muted-foreground" />
                   </div>
                   <p className="font-medium">No calculation yet</p>
-                  <p className="mt-1 max-w-56 text-sm text-muted-foreground">
+                  <p className="mt-1 max-w-56 text-sm leading-relaxed text-muted-foreground">
                     Enter a valid amount, interest rate, duration and issue date
                     to see your repayment breakdown.
                   </p>

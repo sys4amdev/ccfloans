@@ -12,7 +12,7 @@ import Link from "next/link";
 
 function NewCustomerPage() {
   return (
-    <div className="max-w-7xl mx-auto">
+    <div className="max-w-7xl mx-auto px-4 sm:px-8">
       <div className="bg-emerald-800 text-center text-white font-extrabold py-3 px-4 mb-6">
         <h1 className="text-2xl  sm:text-3xl">
           New Customer Form: Registar & apply
