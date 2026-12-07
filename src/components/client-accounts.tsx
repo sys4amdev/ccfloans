@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Controller, useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { Loader2, Pencil, Plus, Star, Trash2 } from "lucide-react";
 import {
   addClientAccount,
   removeClientAccount,
@@ -314,19 +314,26 @@ export function AccountRowActions({
   }
 
   return (
-    <div className="space-y-1">
-      <div className="flex flex-wrap gap-2">
+    <div className="space-y-3">
+      {/* Account Actions */}
+      <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center">
         {!isPrimary && (
           <Button
             variant="outline"
             size="sm"
+            className="w-full sm:w-auto"
             onClick={makePrimary}
             disabled={busy}
           >
+            <Star aria-hidden />
             Make Primary
           </Button>
         )}
-        <AccountFormDialog mode="edit" account={account} />
+
+        <div className="w-full sm:w-auto">
+          <AccountFormDialog mode="edit" account={account} />
+        </div>
+
         <AlertDialog
           open={removeOpen}
           onOpenChange={(next) => {
@@ -336,30 +343,47 @@ export function AccountRowActions({
         >
           <AlertDialogTrigger
             render={
-              <Button variant="outline" size="sm">
-                <Trash2 aria-hidden /> Remove
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full text-destructive hover:bg-destructive/10 hover:text-destructive sm:w-auto"
+              >
+                <Trash2 aria-hidden />
+                Remove Account
               </Button>
             }
           />
 
-          <AlertDialogContent>
+          <AlertDialogContent className="w-[calc(100%-2rem)] max-w-lg rounded-xl">
             <AlertDialogHeader>
               <AlertDialogTitle>Remove this account?</AlertDialogTitle>
-              <AlertDialogDescription>
-                {account.bankName} {account.maskedNumber} will be removed from
-                this client. Accounts already used in a recorded payment cannot
-                be removed.
+
+              <AlertDialogDescription className="leading-relaxed">
+                <span className="font-medium text-foreground">
+                  {account.bankName} {account.maskedNumber}
+                </span>{" "}
+                will be removed from this client. Accounts already used in a
+                recorded payment cannot be removed.
               </AlertDialogDescription>
             </AlertDialogHeader>
+
             {error && (
               <p role="alert" className="text-sm text-destructive">
                 {error}
               </p>
             )}
-            <AlertDialogFooter>
-              <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
+
+            <AlertDialogFooter className="flex-col-reverse gap-2 sm:flex-row">
+              <AlertDialogCancel
+                disabled={busy}
+                className="mt-0 w-full sm:w-auto"
+              >
+                Cancel
+              </AlertDialogCancel>
+
               <AlertDialogAction
                 disabled={busy}
+                className="w-full bg-destructive text-destructive-foreground hover:bg-destructive/90 sm:w-auto"
                 onClick={(e) => {
                   e.preventDefault();
                   remove();
@@ -367,18 +391,27 @@ export function AccountRowActions({
               >
                 {busy ? (
                   <>
-                    <Loader2 className="animate-spin" aria-hidden /> Removing…
+                    <Loader2 className="animate-spin" aria-hidden />
+                    Removing...
                   </>
                 ) : (
-                  "Remove account"
+                  <>
+                    <Trash2 aria-hidden />
+                    Remove Account
+                  </>
                 )}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
       </div>
+
+      {/* Action Error */}
       {error && !removeOpen && (
-        <p role="alert" className="text-sm text-destructive">
+        <p
+          role="alert"
+          className="rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2 text-sm text-destructive"
+        >
           {error}
         </p>
       )}

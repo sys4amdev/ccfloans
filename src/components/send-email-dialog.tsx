@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Loader2, Mail } from "lucide-react";
+import { CheckCircle2, Loader2, Mail, Send } from "lucide-react";
 import {
   previewEmail,
   sendLoanEmail,
@@ -153,170 +153,269 @@ export function SendEmailDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger
         render={
-          <Button>
-            <Mail aria-hidden /> Send Email
+          <Button className="w-full sm:w-auto">
+            <Mail aria-hidden />
+            Send Email
           </Button>
         }
       />
 
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>Send Email</DialogTitle>
-          <DialogDescription>
+      <DialogContent className="flex max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-2xl flex-col gap-0 overflow-hidden rounded-xl p-0 sm:w-full">
+        {/* Header */}
+        <DialogHeader className="shrink-0 space-y-2 border-b px-4 py-4 text-left sm:px-6">
+          <div className="flex size-11 items-center justify-center rounded-full bg-primary/10">
+            <Mail className="size-5 text-primary" aria-hidden />
+          </div>
+
+          <DialogTitle className="text-lg font-semibold">
+            Send Email
+          </DialogTitle>
+
+          <DialogDescription className="text-sm leading-relaxed">
             Choose an email, check the preview and the recipient, then confirm.
             Nothing is sent until you press Send.
           </DialogDescription>
         </DialogHeader>
 
-        {sent ? (
-          <div role="status" className="space-y-4 text-center">
-            <CheckCircle2
-              className="mx-auto size-10 text-green-600"
-              aria-hidden
-            />
-            <h3 className="text-lg font-semibold">Email sent</h3>
-            <p className="text-muted-foreground">
-              The email service accepted the message for delivery to{" "}
-              {sent.recipient}. It is listed in the email history.
-            </p>
-            {sent.warning && (
-              <Alert role="alert">
-                <AlertDescription>{sent.warning}</AlertDescription>
-              </Alert>
-            )}
-            <Button onClick={() => setOpen(false)}>Close</Button>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="email-type">Email</Label>
-              <Select value={type} onValueChange={changeType}>
-                <SelectTrigger id="email-type" className="w-full">
-                  <SelectValue placeholder="Select an email" />
-                </SelectTrigger>
-                <SelectContent>
-                  {available.map((t) => (
-                    <SelectItem key={t} value={t}>
-                      {t}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {type === "Repayment Receipt" && payments.length > 0 && (
-              <div className="space-y-1.5">
-                <Label htmlFor="email-payment">Payment</Label>
-                <Select
-                  value={transactionId}
-                  onValueChange={(v) => {
-                    setTransactionId(v ?? "");
-                    clearMessages();
-                  }}
-                >
-                  <SelectTrigger id="email-payment" className="w-full">
-                    <SelectValue placeholder="Select a payment" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {payments.map((p) => (
-                      <SelectItem key={p.id} value={p.id}>
-                        {p.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+        {/* Scrollable content */}
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6">
+          {sent ? (
+            <div role="status" className="space-y-5 py-4 text-center">
+              <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-green-500/10">
+                <CheckCircle2 className="size-7 text-green-600" aria-hidden />
               </div>
-            )}
 
-            {loading && (
-              <p
-                className="flex items-center gap-2 text-muted-foreground"
-                role="status"
-              >
-                <Loader2 className="size-4 animate-spin" aria-hidden /> Loading
-                preview…
-              </p>
-            )}
-
-            {current && !current.ok && (
-              <Alert variant="destructive" role="alert">
-                <AlertDescription>{current.error}</AlertDescription>
-              </Alert>
-            )}
-
-            {preview && (
-              <div className="space-y-3">
-                <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                  <dt className="text-muted-foreground">To</dt>
-                  <dd className="break-all font-medium">
-                    {preview.clientName} &lt;{preview.recipient}&gt;
-                  </dd>
-                  <dt className="text-muted-foreground">Subject</dt>
-                  <dd className="font-medium">{preview.subject}</dd>
-                </dl>
-                {preview.lastSent && (
-                  <p className="text-sm text-muted-foreground">
-                    This exact email was already sent on {preview.lastSent}. You
-                    will be asked to confirm if you send it again.
-                  </p>
-                )}
-                <iframe
-                  title="Email preview"
-                  sandbox=""
-                  srcDoc={preview.html}
-                  className="h-96 w-full rounded-lg border bg-white"
-                />
-                <ConfirmCheckbox
-                  id="email-confirmed"
-                  checked={confirmed}
-                  onChange={setConfirmed}
-                >
-                  I have checked the recipient and the email above, and I want
-                  to send it now.
-                </ConfirmCheckbox>
+              <div className="space-y-2">
+                <h3 className="text-lg font-semibold">Email sent</h3>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  The email service accepted the message for delivery to{" "}
+                  <strong className="break-all text-foreground">
+                    {sent.recipient}
+                  </strong>
+                  . It is listed in the email history.
+                </p>
               </div>
-            )}
 
-            {duplicate && (
-              <Alert role="alert">
-                <AlertTitle>Already sent</AlertTitle>
-                <AlertDescription className="space-y-3">
-                  <p>{duplicate}</p>
-                  <Button
-                    size="sm"
-                    onClick={() => doSend(true)}
-                    disabled={sending}
-                  >
-                    Send again anyway
-                  </Button>
-                </AlertDescription>
-              </Alert>
-            )}
-
-            {error && (
-              <Alert variant="destructive" role="alert">
-                <AlertTitle>Email not sent</AlertTitle>
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-            )}
-
-            <Button
-              className="w-full"
-              disabled={sending || !preview || !confirmed}
-              onClick={() => doSend(false)}
-            >
-              {sending ? (
-                <>
-                  <Loader2 className="animate-spin" aria-hidden /> Sending…
-                </>
-              ) : error ? (
-                "Try again"
-              ) : (
-                "Send Email"
+              {sent.warning && (
+                <Alert role="alert" className="text-left">
+                  <AlertDescription>{sent.warning}</AlertDescription>
+                </Alert>
               )}
-            </Button>
-          </div>
-        )}
+
+              <Button onClick={() => setOpen(false)} className="w-full">
+                Close
+              </Button>
+            </div>
+          ) : (
+            <div className="space-y-5">
+              {/* Step 1: Email selection */}
+              <section className="space-y-3">
+                <div className="space-y-1">
+                  <p className="text-sm font-semibold">Email Details</p>
+                  <p className="text-xs text-muted-foreground">
+                    Select the message you want to send.
+                  </p>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="email-type">Email Template</Label>
+                  <Select value={type} onValueChange={changeType}>
+                    <SelectTrigger id="email-type" className="w-full">
+                      <SelectValue placeholder="Select an email" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {available.map((t) => (
+                        <SelectItem key={t} value={t}>
+                          {t}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {type === "Repayment Receipt" && payments.length > 0 && (
+                  <div className="space-y-1.5">
+                    <Label htmlFor="email-payment">Payment</Label>
+                    <Select
+                      value={transactionId}
+                      onValueChange={(v) => {
+                        setTransactionId(v ?? "");
+                        clearMessages();
+                      }}
+                    >
+                      <SelectTrigger id="email-payment" className="w-full">
+                        <SelectValue placeholder="Select a payment" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {payments.map((p) => (
+                          <SelectItem key={p.id} value={p.id}>
+                            {p.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+              </section>
+
+              {/* Loading */}
+              {loading && (
+                <div
+                  className="flex items-center gap-3 rounded-lg border bg-muted/30 p-4 text-sm text-muted-foreground"
+                  role="status"
+                >
+                  <Loader2
+                    className="size-5 shrink-0 animate-spin"
+                    aria-hidden
+                  />
+                  Loading email preview…
+                </div>
+              )}
+
+              {/* Preview errors */}
+              {current && !current.ok && (
+                <Alert variant="destructive" role="alert">
+                  <AlertDescription>{current.error}</AlertDescription>
+                </Alert>
+              )}
+
+              {/* Step 2: Preview */}
+              {preview && (
+                <section className="space-y-4">
+                  <div className="space-y-1">
+                    <p className="text-sm font-semibold">Review Email</p>
+                    <p className="text-xs text-muted-foreground">
+                      Check the recipient and message before sending.
+                    </p>
+                  </div>
+
+                  {/* Recipient information */}
+                  <div className="space-y-3 rounded-lg border bg-muted/20 p-3 sm:p-4">
+                    <div className="space-y-1">
+                      <p className="text-xs font-medium text-muted-foreground">
+                        TO
+                      </p>
+                      <p className="break-all text-sm font-medium">
+                        {preview.clientName} &lt;{preview.recipient}&gt;
+                      </p>
+                    </div>
+
+                    <div className="border-t pt-3">
+                      <p className="mb-1 text-xs font-medium text-muted-foreground">
+                        SUBJECT
+                      </p>
+                      <p className="text-sm font-medium">{preview.subject}</p>
+                    </div>
+                  </div>
+
+                  {/* Duplicate-send information */}
+                  {preview.lastSent && (
+                    <Alert role="alert">
+                      <AlertTitle>Previously sent</AlertTitle>
+                      <AlertDescription>
+                        This exact email was already sent on {preview.lastSent}.
+                        You will be asked to confirm if you send it again.
+                      </AlertDescription>
+                    </Alert>
+                  )}
+
+                  {/* Email HTML preview */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-sm font-semibold">Message Preview</p>
+                      <span className="text-xs text-muted-foreground">
+                        Email content
+                      </span>
+                    </div>
+
+                    <div className="overflow-hidden rounded-lg border bg-white">
+                      <iframe
+                        title="Email preview"
+                        sandbox=""
+                        srcDoc={preview.html}
+                        className="h-[min(65vh,28rem)] min-h-80 w-full bg-white"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Step 3: Confirmation */}
+                  <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 sm:p-4">
+                    <div className="mb-3 space-y-1">
+                      <p className="text-sm font-semibold">
+                        Final Confirmation
+                      </p>
+                      <p className="text-xs leading-relaxed text-muted-foreground">
+                        Make sure the recipient and email content are correct.
+                      </p>
+                    </div>
+
+                    <ConfirmCheckbox
+                      id="email-confirmed"
+                      checked={confirmed}
+                      onChange={setConfirmed}
+                    >
+                      I have checked the recipient and the email above, and I
+                      want to send it now.
+                    </ConfirmCheckbox>
+                  </div>
+                </section>
+              )}
+
+              {/* Duplicate-send action */}
+              {duplicate && (
+                <Alert role="alert">
+                  <AlertTitle>Already sent</AlertTitle>
+                  <AlertDescription className="space-y-3">
+                    <p>{duplicate}</p>
+                    <Button
+                      size="sm"
+                      className="w-full sm:w-auto"
+                      onClick={() => doSend(true)}
+                      disabled={sending}
+                    >
+                      Send again anyway
+                    </Button>
+                  </AlertDescription>
+                </Alert>
+              )}
+
+              {/* Sending error */}
+              {error && (
+                <Alert variant="destructive" role="alert">
+                  <AlertTitle>Email not sent</AlertTitle>
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
+              )}
+
+              {/* Send action */}
+              <div className="border-t pt-4">
+                <Button
+                  className="w-full"
+                  disabled={sending || !preview || !confirmed}
+                  onClick={() => doSend(false)}
+                >
+                  {sending ? (
+                    <>
+                      <Loader2 className="animate-spin" aria-hidden />
+                      Sending…
+                    </>
+                  ) : error ? (
+                    "Try again"
+                  ) : (
+                    <>
+                      <Send aria-hidden />
+                      Send Email
+                    </>
+                  )}
+                </Button>
+
+                <p className="mt-2 text-center text-xs text-muted-foreground">
+                  Nothing is sent until you confirm and press Send Email.
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
       </DialogContent>
     </Dialog>
   );

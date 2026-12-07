@@ -139,90 +139,162 @@ async function Repayments({
     .limit(15);
 
   return (
-    <div className="space-y-8">
-      <h1 className="text-2xl font-bold">Repayments</h1>
+    <div className="space-y-8 sm:space-y-10">
+      {/* Page heading */}
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          Repayments
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Record loan repayments and track recent transactions.
+        </p>
+      </div>
 
-      <section className="space-y-4">
-        <h2 className="text-lg font-semibold">Record a Payment</h2>
-        <form method="get" className="flex max-w-xl gap-2">
-          <Input
-            name="q"
-            defaultValue={q}
-            placeholder="Search by client name or phone"
-            aria-label="Search open loans"
-          />
-          <Button variant="secondary" type="submit">
-            Search
-          </Button>
-        </form>
-        {q && (
-          <Link href="/en/repayments" className="text-sm underline">
-            Clear search
-          </Link>
-        )}
-
-        {open.length === 0 ? (
-          <p className="rounded-lg border p-6 text-center text-muted-foreground">
-            {q
-              ? "No open loans match your search."
-              : "No open loans. Loans appear here once money has been paid out."}
+      {/* Record a payment */}
+      <section className="space-y-5">
+        <div className="space-y-1">
+          <h2 className="text-lg font-semibold sm:text-xl">Record a Payment</h2>
+          <p className="text-sm text-muted-foreground">
+            Select an open loan to record a repayment.
           </p>
+        </div>
+
+        {/* Search */}
+        <div className="space-y-2">
+          <form
+            method="get"
+            className="flex w-full flex-col gap-2 sm:max-w-xl sm:flex-row"
+          >
+            <Input
+              name="q"
+              defaultValue={q}
+              placeholder="Search by client name or phone"
+              aria-label="Search open loans"
+              className="h-11 w-full"
+            />
+
+            <Button
+              variant="secondary"
+              type="submit"
+              className="h-11 w-full sm:w-auto"
+            >
+              Search
+            </Button>
+          </form>
+
+          {q && (
+            <Link
+              href="/en/repayments"
+              className="inline-flex text-sm underline underline-offset-4"
+            >
+              Clear search
+            </Link>
+          )}
+        </div>
+
+        {/* Open loans */}
+        {open.length === 0 ? (
+          <div className="rounded-xl border border-dashed p-6 text-center sm:p-10">
+            <p className="font-medium">
+              {q
+                ? "No open loans match your search."
+                : "No open loans available."}
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {q
+                ? "Try searching with another client name or phone number."
+                : "Loans will appear here once money has been paid out."}
+            </p>
+          </div>
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Client</TableHead>
-                <TableHead>Loan ID</TableHead>
-                <TableHead>Total Due</TableHead>
-                <TableHead>Amount Repaid</TableHead>
-                <TableHead>Outstanding Balance</TableHead>
-                <TableHead>Loan Due Date</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Action</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
+          <>
+            {/* Mobile loan cards */}
+            <div className="grid grid-cols-1 gap-3 md:hidden">
               {open.map((l) => {
                 const repaid = sumAmounts(
                   txs
                     .filter((t) => t.loanId === l.id && t.type === "Repayment")
                     .map((t) => t.amount),
                 );
+
                 const balance = outstandingBalance(l.totalDue, repaid);
+
                 const disbursedOn =
                   txs.find(
                     (t) => t.loanId === l.id && t.type === "Disbursement",
                   )?.transactionDate ?? l.issuedAt;
+
                 return (
-                  <TableRow key={l.id}>
-                    <TableCell>
-                      <Link
-                        href={`/en/clients/${l.clientId}`}
-                        className="underline"
-                      >
-                        {l.clientName}
-                      </Link>
-                    </TableCell>
-                    <TableCell>
-                      <Link
-                        href={`/en/loans/${l.id}`}
-                        className="font-mono underline"
-                      >
-                        {l.id.slice(0, 8)}
-                      </Link>
-                    </TableCell>
-                    <TableCell>{formatKina(l.totalDue)}</TableCell>
-                    <TableCell>{formatKina(repaid)}</TableCell>
-                    <TableCell className="font-semibold">
-                      {formatKina(balance)}
-                    </TableCell>
-                    <TableCell>{formatDate(l.dueAt)}</TableCell>
-                    <TableCell>
-                      <StatusBadge
-                        status={displayStatus(l.status, l.dueAt, today)}
-                      />
-                    </TableCell>
-                    <TableCell>
+                  <div
+                    key={l.id}
+                    className="rounded-xl border bg-card p-4 shadow-sm"
+                  >
+                    {/* Client details and status */}
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 space-y-1">
+                        <Link
+                          href={`/en/clients/${l.clientId}`}
+                          className="font-semibold underline-offset-4 hover:underline"
+                        >
+                          {l.clientName}
+                        </Link>
+
+                        <Link
+                          href={`/en/loans/${l.id}`}
+                          className="block font-mono text-xs text-muted-foreground underline underline-offset-4"
+                        >
+                          Loan #{l.id.slice(0, 8)}
+                        </Link>
+                      </div>
+
+                      <div className="shrink-0">
+                        <StatusBadge
+                          status={displayStatus(l.status, l.dueAt, today)}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Financial summary */}
+                    <div className="my-4 grid grid-cols-2 gap-3">
+                      <div className="rounded-lg bg-muted/50 p-3">
+                        <p className="text-xs text-muted-foreground">
+                          Total Due
+                        </p>
+                        <p className="mt-1 font-semibold tabular-nums">
+                          {formatKina(l.totalDue)}
+                        </p>
+                      </div>
+
+                      <div className="rounded-lg bg-muted/50 p-3">
+                        <p className="text-xs text-muted-foreground">
+                          Outstanding Balance
+                        </p>
+                        <p className="mt-1 font-bold tabular-nums">
+                          {formatKina(balance)}
+                        </p>
+                      </div>
+
+                      <div>
+                        <p className="text-xs text-muted-foreground">
+                          Amount Repaid
+                        </p>
+                        <p className="mt-1 text-sm font-medium tabular-nums">
+                          {formatKina(repaid)}
+                        </p>
+                      </div>
+
+                      <div>
+                        <p className="text-xs text-muted-foreground">
+                          Due Date
+                        </p>
+                        <p className="mt-1 text-sm font-medium">
+                          {formatDate(l.dueAt)}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Record repayment action */}
+                    <div className="border-t pt-3">
                       <RepaymentDialog
                         compact
                         loanId={l.id}
@@ -238,75 +310,275 @@ async function Repayments({
                             label: `${a.bankName} – ${a.accountName} (${maskAccountNumber(a.accountNumber)})`,
                           }))}
                       />
-                    </TableCell>
-                  </TableRow>
+                    </div>
+                  </div>
                 );
               })}
-            </TableBody>
-          </Table>
+            </div>
+
+            {/* Desktop and tablet loan table */}
+            <div className="hidden overflow-hidden rounded-xl border md:block">
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Client</TableHead>
+                      <TableHead>Loan ID</TableHead>
+                      <TableHead>Total Due</TableHead>
+                      <TableHead>Amount Repaid</TableHead>
+                      <TableHead>Outstanding Balance</TableHead>
+                      <TableHead>Loan Due Date</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Action</TableHead>
+                    </TableRow>
+                  </TableHeader>
+
+                  <TableBody>
+                    {open.map((l) => {
+                      const repaid = sumAmounts(
+                        txs
+                          .filter(
+                            (t) => t.loanId === l.id && t.type === "Repayment",
+                          )
+                          .map((t) => t.amount),
+                      );
+
+                      const balance = outstandingBalance(l.totalDue, repaid);
+
+                      const disbursedOn =
+                        txs.find(
+                          (t) => t.loanId === l.id && t.type === "Disbursement",
+                        )?.transactionDate ?? l.issuedAt;
+
+                      return (
+                        <TableRow key={l.id}>
+                          <TableCell>
+                            <Link
+                              href={`/en/clients/${l.clientId}`}
+                              className="underline underline-offset-4"
+                            >
+                              {l.clientName}
+                            </Link>
+                          </TableCell>
+
+                          <TableCell>
+                            <Link
+                              href={`/en/loans/${l.id}`}
+                              className="font-mono text-xs underline underline-offset-4"
+                            >
+                              {l.id.slice(0, 8)}
+                            </Link>
+                          </TableCell>
+
+                          <TableCell className="tabular-nums">
+                            {formatKina(l.totalDue)}
+                          </TableCell>
+
+                          <TableCell className="tabular-nums">
+                            {formatKina(repaid)}
+                          </TableCell>
+
+                          <TableCell className="font-semibold tabular-nums">
+                            {formatKina(balance)}
+                          </TableCell>
+
+                          <TableCell>{formatDate(l.dueAt)}</TableCell>
+
+                          <TableCell>
+                            <StatusBadge
+                              status={displayStatus(l.status, l.dueAt, today)}
+                            />
+                          </TableCell>
+
+                          <TableCell>
+                            <RepaymentDialog
+                              compact
+                              loanId={l.id}
+                              clientName={l.clientName}
+                              balance={balance}
+                              minDate={disbursedOn}
+                              today={today}
+                              businessAccounts={businessOptions}
+                              clientAccounts={accts
+                                .filter((a) => a.clientId === l.clientId)
+                                .map((a) => ({
+                                  id: a.id,
+                                  label: `${a.bankName} – ${a.accountName} (${maskAccountNumber(a.accountNumber)})`,
+                                }))}
+                            />
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
+            </div>
+          </>
         )}
+
+        {/* Pagination information */}
         {hasMore && (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-xs text-muted-foreground sm:text-sm">
             Showing the first {LIMIT} open loans. Use search to find a specific
             client.
           </p>
         )}
       </section>
 
-      <section className="space-y-2">
-        <h2 className="text-lg font-semibold">Recent Repayments</h2>
-        {recent.length === 0 ? (
-          <p className="rounded-lg border p-4 text-muted-foreground">
-            No payments recorded yet.
+      {/* Recent repayments */}
+      <section className="space-y-4">
+        <div className="space-y-1">
+          <h2 className="text-lg font-semibold sm:text-xl">
+            Recent Repayments
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            View recently recorded loan payments.
           </p>
+        </div>
+
+        {recent.length === 0 ? (
+          <div className="rounded-xl border border-dashed p-6 text-center">
+            <p className="font-medium">No payments recorded yet.</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Recorded repayments will appear here.
+            </p>
+          </div>
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Date</TableHead>
-                <TableHead>Client</TableHead>
-                <TableHead>Loan ID</TableHead>
-                <TableHead>Amount Repaid</TableHead>
-                <TableHead>Method</TableHead>
-                <TableHead>Reference</TableHead>
-                <TableHead>Receipt</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
+          <>
+            {/* Mobile repayment cards */}
+            <div className="space-y-3 md:hidden">
               {recent.map((r) => (
-                <TableRow key={r.id}>
-                  <TableCell>{formatDate(r.transactionDate)}</TableCell>
-                  <TableCell>
-                    <Link
-                      href={`/en/clients/${r.clientId}`}
-                      className="underline"
-                    >
-                      {r.clientName}
-                    </Link>
-                  </TableCell>
-                  <TableCell>
-                    <Link
-                      href={`/en/loans/${r.loanId}`}
-                      className="font-mono underline"
-                    >
-                      {r.loanId.slice(0, 8)}
-                    </Link>
-                  </TableCell>
-                  <TableCell>{formatKina(r.amount)}</TableCell>
-                  <TableCell>{r.paymentMethod}</TableCell>
-                  <TableCell>{r.referenceNumber || "—"}</TableCell>
-                  <TableCell>
+                <div
+                  key={r.id}
+                  className="rounded-xl border bg-card p-4 shadow-sm"
+                >
+                  {/* Client and amount */}
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 space-y-1">
+                      <Link
+                        href={`/en/clients/${r.clientId}`}
+                        className="font-semibold underline-offset-4 hover:underline"
+                      >
+                        {r.clientName}
+                      </Link>
+
+                      <p className="text-xs text-muted-foreground">
+                        {formatDate(r.transactionDate)}
+                      </p>
+                    </div>
+
+                    <p className="shrink-0 text-base font-bold tabular-nums">
+                      {formatKina(r.amount)}
+                    </p>
+                  </div>
+
+                  {/* Transaction details */}
+                  <div className="mt-4 grid grid-cols-2 gap-3 border-t pt-3">
+                    <div>
+                      <p className="text-xs text-muted-foreground">Loan ID</p>
+                      <Link
+                        href={`/en/loans/${r.loanId}`}
+                        className="mt-1 block font-mono text-xs underline underline-offset-4"
+                      >
+                        {r.loanId.slice(0, 8)}
+                      </Link>
+                    </div>
+
+                    <div>
+                      <p className="text-xs text-muted-foreground">
+                        Payment Method
+                      </p>
+                      <p className="mt-1 text-sm font-medium">
+                        {r.paymentMethod}
+                      </p>
+                    </div>
+
+                    <div className="col-span-2">
+                      <p className="text-xs text-muted-foreground">
+                        Reference Number
+                      </p>
+                      <p className="mt-1 break-all text-sm">
+                        {r.referenceNumber || "—"}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Receipt link */}
+                  <div className="mt-3 border-t pt-3">
                     <Link
                       href={`/en/loans/${r.loanId}#documents`}
-                      className="underline"
+                      className="inline-flex items-center text-sm font-medium underline underline-offset-4"
                     >
-                      Add or view
+                      Add or view receipt
                     </Link>
-                  </TableCell>
-                </TableRow>
+                  </div>
+                </div>
               ))}
-            </TableBody>
-          </Table>
+            </div>
+
+            {/* Desktop repayment table */}
+            <div className="hidden overflow-hidden rounded-xl border md:block">
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Date</TableHead>
+                      <TableHead>Client</TableHead>
+                      <TableHead>Loan ID</TableHead>
+                      <TableHead>Amount Repaid</TableHead>
+                      <TableHead>Method</TableHead>
+                      <TableHead>Reference</TableHead>
+                      <TableHead>Receipt</TableHead>
+                    </TableRow>
+                  </TableHeader>
+
+                  <TableBody>
+                    {recent.map((r) => (
+                      <TableRow key={r.id}>
+                        <TableCell>{formatDate(r.transactionDate)}</TableCell>
+
+                        <TableCell>
+                          <Link
+                            href={`/en/clients/${r.clientId}`}
+                            className="underline underline-offset-4"
+                          >
+                            {r.clientName}
+                          </Link>
+                        </TableCell>
+
+                        <TableCell>
+                          <Link
+                            href={`/en/loans/${r.loanId}`}
+                            className="font-mono text-xs underline underline-offset-4"
+                          >
+                            {r.loanId.slice(0, 8)}
+                          </Link>
+                        </TableCell>
+
+                        <TableCell className="font-semibold tabular-nums">
+                          {formatKina(r.amount)}
+                        </TableCell>
+
+                        <TableCell>{r.paymentMethod}</TableCell>
+
+                        <TableCell>{r.referenceNumber || "—"}</TableCell>
+
+                        <TableCell>
+                          <Link
+                            href={`/en/loans/${r.loanId}#documents`}
+                            className="underline underline-offset-4"
+                          >
+                            Add or view
+                          </Link>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </div>
+          </>
         )}
       </section>
     </div>

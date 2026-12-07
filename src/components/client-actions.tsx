@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Archive, Loader2 } from "lucide-react";
+import { Archive, Eye, EyeOff, Loader2, LockKeyhole } from "lucide-react";
 import { archiveClient, revealAccountNumber } from "@/app/actions/clients";
 import {
   AlertDialog,
@@ -52,20 +52,47 @@ export function RevealAccountNumber({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <span className="font-mono">{full ?? masked}</span>
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+      <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border bg-muted/30 px-3 py-2.5">
+        <LockKeyhole
+          className="size-4 shrink-0 text-muted-foreground"
+          aria-hidden
+        />
+
+        <span className="min-w-0 flex-1 break-all font-mono text-sm font-medium tracking-wide">
+          {full ?? masked}
+        </span>
+      </div>
+
       <Button
         variant="outline"
         size="sm"
+        className="w-full sm:w-auto"
         onClick={full ? () => setFull(null) : show}
         disabled={loading}
       >
-        {full ? "Hide" : "Show"}
+        {loading ? (
+          <>
+            <Loader2 className="size-4 animate-spin" aria-hidden />
+            Loading...
+          </>
+        ) : full ? (
+          <>
+            <EyeOff className="size-4" aria-hidden />
+            Hide Number
+          </>
+        ) : (
+          <>
+            <Eye className="size-4" aria-hidden />
+            Show Number
+          </>
+        )}
       </Button>
+
       {error && (
-        <span role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-xs text-destructive sm:basis-full">
           Could not load the account number.
-        </span>
+        </p>
       )}
     </div>
   );
@@ -111,29 +138,47 @@ export function ArchiveClientButton({
     >
       <AlertDialogTrigger
         render={
-          <Button variant="outline">
-            <Archive aria-hidden /> Archive
+          <Button variant="outline" className="w-full sm:w-auto">
+            <Archive aria-hidden />
+            Archive
           </Button>
         }
       />
 
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Archive {name}?</AlertDialogTitle>
-          <AlertDialogDescription>
-            The client will be hidden from the main client list. Their loans,
-            payments and records are kept.
+      <AlertDialogContent className="w-[calc(100%-2rem)] max-w-lg gap-5 rounded-xl p-5 sm:p-6">
+        <AlertDialogHeader className="gap-2">
+          <div className="flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground">
+            <Archive className="size-5" aria-hidden />
+          </div>
+
+          <AlertDialogTitle className="text-lg">
+            Archive {name}?
+          </AlertDialogTitle>
+
+          <AlertDialogDescription className="text-sm leading-relaxed">
+            This client will be hidden from the main client list. Their loans,
+            payments, and existing records will be preserved and remain
+            unchanged.
           </AlertDialogDescription>
         </AlertDialogHeader>
+
         {error && (
-          <p role="alert" className="text-sm text-destructive">
+          <p
+            role="alert"
+            className="rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2 text-sm text-destructive"
+          >
             {error}
           </p>
         )}
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
+
+        <AlertDialogFooter className="flex-col-reverse gap-2 sm:flex-row">
+          <AlertDialogCancel disabled={busy} className="mt-0 w-full sm:w-auto">
+            Cancel
+          </AlertDialogCancel>
+
           <AlertDialogAction
             disabled={busy}
+            className="w-full sm:w-auto"
             onClick={(e) => {
               e.preventDefault();
               confirm();
@@ -141,10 +186,14 @@ export function ArchiveClientButton({
           >
             {busy ? (
               <>
-                <Loader2 className="animate-spin" aria-hidden /> Archiving…
+                <Loader2 className="size-4 animate-spin" aria-hidden />
+                Archiving...
               </>
             ) : (
-              "Archive client"
+              <>
+                <Archive className="size-4" aria-hidden />
+                Archive Client
+              </>
             )}
           </AlertDialogAction>
         </AlertDialogFooter>
