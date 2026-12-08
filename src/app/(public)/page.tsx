@@ -15,7 +15,7 @@ export default function HomePage() {
           <div className="relative h-full w-full">
             <video
               src="/videos/rain-leaves-green-leaves.mp4"
-              poster="/images/cute-beeeater-colorful-bird-sitting-on-the-tree-branch-with-blurred-background.jpg"
+              poster="/images/money-falling-on-the-desk.jpg"
               autoPlay
               muted
               loop

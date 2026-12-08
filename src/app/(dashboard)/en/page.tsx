@@ -38,16 +38,14 @@ function Stat({
   hint?: string;
 }) {
   return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">
-          {label}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <p className="text-2xl font-bold">{value}</p>
-        {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
-      </CardContent>
+    <Card className="h-full p-4">
+      <div className="flex flex-col gap-1">
+        <p className="text-sm font-medium text-muted-foreground">{label}</p>
+
+        <h2 className="heading-h2 font-heading">{value}</h2>
+
+        {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      </div>
     </Card>
   );
 }
@@ -220,38 +218,44 @@ async function Dashboard() {
       {/* Summary statistics */}
       <section
         aria-label="Summary"
-        className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 2xl:grid-cols-4"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
       >
         <Stat
           label="Active Loans"
           value={String(d.activeCount)}
           hint="Open loans"
         />
+
         <Stat
           label="Loans Due Soon"
           value={String(d.dueSoon.length)}
           hint={`Due within ${DUE_SOON_DAYS} days`}
         />
+
         <Stat
           label="Overdue Loans"
           value={String(d.overdue.length)}
           hint="Past due date"
         />
+
         <Stat
           label="Today's Repayments"
           value={formatKina(d.todays.total)}
           hint={`${d.todays.n} ${d.todays.n === 1 ? "payment" : "payments"} today`}
         />
+
         <Stat
           label="Total Money Lent"
           value={formatKina(d.lent)}
           hint="Total disbursed"
         />
+
         <Stat
           label="Repayments Collected"
           value={formatKina(d.collected)}
           hint="All payments recorded"
         />
+
         <Stat
           label="Outstanding Balance"
           value={formatKina(d.outstanding)}
