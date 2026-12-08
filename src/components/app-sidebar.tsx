@@ -1,3 +1,7 @@
+// src/components/app-sidebar.tsx
+
+"use client";
+
 import Link from "next/link";
 import { UserButton } from "@clerk/nextjs";
 import {
@@ -20,6 +24,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/components/ui/sidebar";
 
 const items = [
@@ -33,6 +38,7 @@ const items = [
 ];
 
 export function AppSidebar() {
+  const { setOpenMobile } = useSidebar();
   return (
     <Sidebar
       collapsible="icon"
@@ -69,6 +75,7 @@ export function AppSidebar() {
                     render={
                       <Link
                         href={item.href}
+                        onClick={() => setOpenMobile(false)}
                         className="flex w-full min-w-0 items-center gap-3"
                       >
                         <item.icon className="size-5 shrink-0" />
