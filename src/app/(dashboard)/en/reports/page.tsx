@@ -22,7 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Suspense } from "react";
-import { Skeleton } from "@/components/ui/skeleton";
+import Loading from "@/app/loading";
 
 export default function ReportsPage({
   searchParams,
@@ -30,7 +30,7 @@ export default function ReportsPage({
   searchParams: Promise<{ report?: string; from?: string; to?: string }>;
 }) {
   return (
-    <Suspense fallback={<Skeleton />}>
+    <Suspense fallback={<Loading />}>
       <Reports searchParams={searchParams} />
     </Suspense>
   );
@@ -65,9 +65,7 @@ async function Reports({
     <div className="min-w-0 space-y-6 sm:space-y-8">
       {/* Page heading */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-          Reports
-        </h1>
+        <h1 className="heading-h1">Reports</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           View, filter and export your loan business reports.
         </p>
@@ -77,7 +75,7 @@ async function Reports({
       <nav aria-label="Choose a report" className="space-y-5">
         {reportGroups.map((g) => (
           <div key={g.title} className="space-y-2">
-            <p className="text-sm font-semibold text-muted-foreground">
+            <p className="text-sm  font-semibold text-muted-foreground">
               {g.title}
             </p>
 
@@ -110,9 +108,7 @@ async function Reports({
       <section className="min-w-0 space-y-5">
         {/* Report title */}
         <div className="space-y-1 border-b pb-4">
-          <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
-            {data.title}
-          </h2>
+          <h2 className="heading-h2">{data.title}</h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
             {data.description}
           </p>

@@ -44,13 +44,13 @@ export default function HomePage() {
                 <span className="lowercase">ccfloans </span>
                 <MoveUpRight /> Capital Crest Finance
               </p>
-              <h1 className="mt-4 text-5xl font-bold tracking-tight text-slate-950  sm:text-7xl">
+              <h1 className="mt-8 text-4xl font-bold tracking-tight text-slate-950  sm:text-6xl">
                 Loans that support your community
               </h1>
             </div>
 
             {/* Right: description + CTA */}
-            <div className="flex flex-col gap-6 sm:gap-8">
+            <div className="flex flex-col gap-6 mt-8  sm:gap-8">
               <p className="max-w-prose text-base leading-relaxed text-slate-900 lg:text-xl">
                 Clear terms, fair rates and an application you can complete
                 online, from wherever you are.
@@ -81,10 +81,10 @@ export default function HomePage() {
             <p className="text-sm font-medium uppercase tracking-widest text-orange-600">
               About us
             </p>
-            <h2 className="mt-4 text-5xl font-bold text-slate-950 sm:text-7xl">
+            <h2 className="mt-8 text-4xl font-bold text-slate-950 sm:text-6xl">
               A local lender, available online
             </h2>
-            <p className="mt-4 text-base text-slate-900 sm:mt-6 sm:text-lg  lg:text-xl">
+            <p className="mt-8 text-base text-slate-900 sm:mt-12 sm:text-lg  lg:text-xl">
               Competitive rates and straightforward service, without the
               paperwork runaround.
             </p>
@@ -101,7 +101,7 @@ export default function HomePage() {
               />
             </div>
             <div>
-              <h3 className="mb-4 text-5xl font-bold text-slate-950 sm:mb-6  sm:text-7xl">
+              <h3 className="mb-8 text-4xl font-bold text-slate-950 sm:mb-12  sm:text-6xl">
                 We are family- when emergency araises
               </h3>
               <div className="space-y-4 text-base/normal sm:text-lg lg:text-xl leading-relaxed text-slate-900">

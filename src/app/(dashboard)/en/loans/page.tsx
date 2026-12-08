@@ -18,7 +18,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Suspense } from "react";
-import { Skeleton } from "@/components/ui/skeleton";
+import Loading from "@/app/loading";
 
 const PAGE_SIZE = 20;
 const FILTERS = [
@@ -39,7 +39,7 @@ export default function LoansPage({
   searchParams: Promise<{ status?: string; page?: string }>;
 }) {
   return (
-    <Suspense fallback={<Skeleton />}>
+    <Suspense fallback={<Loading />}>
       <Loans searchParams={searchParams} />
     </Suspense>
   );
@@ -107,7 +107,9 @@ async function Loans({
     <div className="w-full min-w-0 space-y-6">
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-bold tracking-tight">Loans</h1>
+        <h1 className="text-3xl sm:text-5xl font-light text-orange-600 tracking-tight">
+          Loans
+        </h1>
 
         <Button
           nativeButton={false}

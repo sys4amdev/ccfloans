@@ -50,8 +50,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Suspense } from "react";
-import { Skeleton } from "@/components/ui/skeleton";
 import { EmailSection } from "@/components/email-section";
+import Loading from "@/app/loading";
 
 function Detail({
   label,
@@ -87,7 +87,7 @@ export default function LoanDetailPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense fallback={<Skeleton />}>
+    <Suspense fallback={<Loading />}>
       <LoanDetail params={params} />
     </Suspense>
   );
@@ -208,7 +208,7 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
       <section className="space-y-4">
         <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
+            <h1 className="text-3xl sm:text-5xl text-orange-600 tracking-tight ">
               Loan {loan.id.slice(0, 8)}
             </h1>
             <StatusBadge
@@ -255,7 +255,9 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
       <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
         <Card className="min-w-0 overflow-hidden">
           <CardHeader className="pb-3">
-            <CardTitle className="text-base sm:text-lg">Loan Terms</CardTitle>
+            <CardTitle className="text-xl sm:text-2xl font-light">
+              Loan Terms
+            </CardTitle>
           </CardHeader>
 
           <CardContent className="min-w-0">
@@ -335,7 +337,9 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
 
         <Card className="min-w-0 overflow-hidden">
           <CardHeader className="pb-3">
-            <CardTitle className="text-base sm:text-lg">Approval</CardTitle>
+            <CardTitle className="text-xl sm:text-2xl font-light">
+              Approval
+            </CardTitle>
           </CardHeader>
 
           <CardContent className="min-w-0">
@@ -376,7 +380,7 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
       {/* Payout records */}
       <section className="min-w-0 space-y-3">
         <div>
-          <h2 className="text-lg font-semibold">Payout Records</h2>
+          <h2 className="heading-h2">Payout Records</h2>
           <p className="text-sm text-muted-foreground">
             Money paid out for this loan.
           </p>
@@ -512,7 +516,7 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
       {/* Repayment history */}
       <section className="min-w-0 space-y-3">
         <div>
-          <h2 className="text-lg font-semibold">Repayment History</h2>
+          <h2 className="text-xl sm:text-2xl font-light">Repayment History</h2>
           <p className="text-sm text-muted-foreground">
             Payments received and their correction history.
           </p>
@@ -766,7 +770,7 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
       {/* Documents */}
       <section id="documents" className="min-w-0 space-y-3">
         <div>
-          <h2 className="text-lg font-semibold">Documents</h2>
+          <h2 className="text-xl sm:text-2xl font-light">Documents</h2>
           <p className="text-sm text-muted-foreground">
             Loan agreements, approval evidence and payment records.
           </p>
@@ -807,7 +811,7 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
       {/* Audit history */}
       <section className="min-w-0 space-y-3">
         <div>
-          <h2 className="text-lg font-semibold">Audit History</h2>
+          <h2 className="text-xl sm:text-2xl font-light">Audit History</h2>
           <p className="text-sm text-muted-foreground">
             Recorded activity and changes for this loan.
           </p>

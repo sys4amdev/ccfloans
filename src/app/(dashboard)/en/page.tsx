@@ -3,7 +3,6 @@
 import { requireAdmin } from "@/lib/auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Suspense } from "react";
-import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { displayStatus, DUE_SOON_DAYS, todayPng } from "@/lib/calculations";
 import { getDashboard, type OpenLoan } from "@/lib/reports";
@@ -19,10 +18,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import Loading from "@/app/loading";
 
 export default function Dashboardpage() {
   return (
-    <Suspense fallback={<Skeleton />}>
+    <Suspense fallback={<Loading />}>
       <Dashboard />
     </Suspense>
   );
@@ -76,7 +76,7 @@ function OpenLoanList({
     <section className="min-w-0 space-y-3">
       {/* Section heading */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+        <h2 className="text-xl sm:text-2xl font-light">{title}</h2>
 
         <Link
           href={`/en/reports?report=${reportKey}`}
@@ -209,7 +209,7 @@ async function Dashboard() {
     <div className="w-full min-w-0 space-y-8">
       {/* Page heading */}
       <section className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+        <h1 className="text-3xl font-light tracking-tight text-orange-600 sm:text-5xl">
           Dashboard
         </h1>
         <p className="text-sm text-muted-foreground">
@@ -262,31 +262,29 @@ async function Dashboard() {
       {/* Quick actions */}
       <section className="space-y-4">
         <div>
-          <h2 className="text-lg font-semibold tracking-tight">
-            Quick Actions
-          </h2>
+          <h2 className="text-xl sm:text-2xl font-light">Quick Actions</h2>
           <p className="text-sm text-muted-foreground">
             Common tasks and shortcuts.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="flex flex-wrap items-center justify-start gap-4">
           <Button
-            className="w-full justify-center"
+            className="justify-center"
             variant="slide"
             nativeButton={false}
             render={<Link href="/en/clients?new=1">Register Client</Link>}
           />
 
           <Button
-            className="w-full justify-center"
+            className="justify-center"
             variant="slide"
             nativeButton={false}
             render={<Link href="/en/new-loan">Create New Loan</Link>}
           />
 
           <Button
-            className="w-full justify-center"
+            className="justify-center"
             variant="slide"
             nativeButton={false}
             render={<Link href="/en/repayments">Record Payment</Link>}
@@ -332,7 +330,7 @@ async function Dashboard() {
       <section className="min-w-0 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-semibold tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-light">
               Recent Repayments
             </h2>
             <p className="text-sm text-muted-foreground">
@@ -434,7 +432,7 @@ async function Dashboard() {
       <section className="min-w-0 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-semibold tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-light">
               Recently Created Loans
             </h2>
             <p className="text-sm text-muted-foreground">

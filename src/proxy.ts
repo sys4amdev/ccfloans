@@ -10,17 +10,11 @@ const publicRoutes = [
   "/privacy-policy",
 ];
 
-const protectedPrefixes = ["/en", "/actions", "/api"];
-
 const isPublicRoute = (pathname: string) =>
-  publicRoutes.some((route) => {
-    if (route === "/") return pathname === "/";
-    return pathname === route || pathname.startsWith(`${route}/`);
-  });
-
-const isProtectedRoute = (pathname: string) =>
-  protectedPrefixes.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  publicRoutes.some((route) =>
+    route === "/"
+      ? pathname === "/"
+      : pathname === route || pathname.startsWith(`${route}/`),
   );
 
 export default clerkMiddleware(async (auth, req: NextRequest) => {
@@ -32,7 +26,12 @@ export default clerkMiddleware(async (auth, req: NextRequest) => {
   }
 
   // Protect dashboard, server actions and API endpoints
-  if (isProtectedRoute(pathname)) {
+  if (
+    pathname === "/en" ||
+    pathname.startsWith("/en/") ||
+    pathname.startsWith("/actions/") ||
+    pathname.startsWith("/api")
+  ) {
     await auth.protect();
   }
 });
