@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckCircle2, Loader2, ArrowRight } from "lucide-react";
+import { CheckCircle2, Loader2, MoveRight } from "lucide-react";
 import { Field } from "./helper-configs";
 import {
   existingApplicationSchema,
@@ -251,7 +251,7 @@ export function ExistingClientForm() {
           variant="slide"
           type="submit"
           size="lg"
-          className="w-full cursor-pointer sm:w-auto"
+          className="cursor-pointer sm:w-auto"
           disabled={isSubmitting || !submissionId}
         >
           {isSubmitting ? (
@@ -262,7 +262,7 @@ export function ExistingClientForm() {
           ) : (
             <>
               Submit application
-              <ArrowRight className="size-4" />
+              <MoveRight className="size-4" />
             </>
           )}
         </Button>

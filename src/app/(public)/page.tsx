@@ -11,7 +11,7 @@ export default function HomePage() {
       {/* Pinned background image, behind everything */}
 
       <div className="pointer-events-none fixed inset-x-0 top-0 z-0">
-        <div className="mx-auto h-100 max-w-7xl overflow-hidden rounded-2xl sm:h-130">
+        <div className="mx-auto h-100 overflow-hidden rounded-2xl sm:h-130">
           <div className="relative h-full w-full">
             <video
               src="/videos/rain-leaves-green-leaves.mp4"
@@ -36,7 +36,7 @@ export default function HomePage() {
 
       {/* Content slides up over the image */}
       <section className="relative z-10 flex w-full min-h-[50vh] items-center bg-background">
-        <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:py-20">
+        <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:pb-20">
           <div className="grid items-end gap-8 lg:grid-cols-2 lg:gap-16">
             {/* Left: brand + headline */}
             <div>
@@ -44,28 +44,28 @@ export default function HomePage() {
                 <span className="lowercase">ccfloans </span>
                 <MoveUpRight /> Capital Crest Finance
               </p>
-              <h1 className="mt-4 text-4xl font-light tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
+              <h1 className="mt-4 text-5xl font-bold tracking-tight text-slate-950  sm:text-7xl">
                 Loans that support your community
               </h1>
             </div>
 
             {/* Right: description + CTA */}
             <div className="flex flex-col gap-6 sm:gap-8">
-              <p className="max-w-prose text-lg leading-relaxed text-slate-900 lg:text-xl">
+              <p className="max-w-prose text-base leading-relaxed text-slate-900 lg:text-xl">
                 Clear terms, fair rates and an application you can complete
                 online, from wherever you are.
               </p>
               <div>
                 <Button
                   nativeButton={false}
-                  className="w-full px-6 py-6 sm:w-auto"
+                  className="px-4 py-6 sm:w-auto"
                   variant="slide"
                   render={
                     <Link
                       href="/existing-client"
-                      className="flex items-center gap-2 text-xl font-semibold"
+                      className="flex items-center gap-2 text-base sm:text-xl font-normal"
                     >
-                      Apply now <MoveUpRight className="size-5" />
+                      Apply now <MoveUpRight className="size-3 sm:size-5" />
                     </Link>
                   }
                 />
@@ -81,21 +81,30 @@ export default function HomePage() {
             <p className="text-sm font-medium uppercase tracking-widest text-orange-600">
               About us
             </p>
-            <h2 className="mt-4 text-3xl font-light text-slate-950 sm:text-5xl">
+            <h2 className="mt-4 text-5xl font-bold text-slate-950 sm:text-7xl">
               A local lender, available online
             </h2>
-            <p className="mt-4 text-lg text-slate-900 sm:mt-6 sm:text-xl">
+            <p className="mt-4 text-base text-slate-900 sm:mt-6 sm:text-lg  lg:text-xl">
               Competitive rates and straightforward service, without the
               paperwork runaround.
             </p>
           </header>
 
           <div className="grid grid-cols-1 items-center gap-8 py-10 sm:grid-cols-2 sm:gap-12 sm:py-16">
+            <div className="relative aspect-square w-full overflow-hidden">
+              <Image
+                src="/images/serving-throught-emergency.jpg"
+                alt="Financial support for emergency needs"
+                fill
+                sizes="(min-width: 640px) 50vw, 100vw"
+                className="object-cover"
+              />
+            </div>
             <div>
-              <h3 className="mb-4 text-3xl font-light text-slate-950 sm:mb-6 sm:text-5xl">
+              <h3 className="mb-4 text-5xl font-bold text-slate-950 sm:mb-6  sm:text-7xl">
                 We are family- when emergency araises
               </h3>
-              <div className="space-y-4 text-lg sm:text-xl leading-relaxed text-slate-900">
+              <div className="space-y-4 text-base/normal sm:text-lg lg:text-xl leading-relaxed text-slate-900">
                 <p>
                   Unexpected costs don&rsquo;t wait for payday. We help people
                   in our community cover urgent expenses with loans that are
@@ -108,30 +117,20 @@ export default function HomePage() {
                 <div className="py-6 sm:py-12">
                   <Button
                     nativeButton={false}
-                    className="w-full px-6 py-6 sm:w-auto"
+                    className="px-6 py-6 sm:w-auto"
                     variant="slide"
                     render={
                       <Link
                         href="/new-client"
-                        className="flex items-center gap-2 text-xl font-semibold"
+                        className="flex items-center gap-2 text-base sm:text-xl font-normal"
                       >
                         Register Today
-                        <MoveUpRight className="size-5" />
+                        <MoveUpRight className="size-3 sm:size-5" />
                       </Link>
                     }
                   />
                 </div>
               </div>
-            </div>
-
-            <div className="relative aspect-square w-full overflow-hidden">
-              <Image
-                src="/images/serving-throught-emergency.jpg"
-                alt="Financial support for emergency needs"
-                fill
-                sizes="(min-width: 640px) 50vw, 100vw"
-                className="object-cover"
-              />
             </div>
           </div>
         </div>
