@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Outfit } from "next/font/google";
+import { Outfit, Tangerine } from "next/font/google";
 import "./globals.css";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Analytics } from "@vercel/analytics/next";
@@ -7,6 +7,14 @@ import { Analytics } from "@vercel/analytics/next";
 const outfit = Outfit({
   subsets: ["latin"],
   variable: "--font-body",
+  display: "swap",
+});
+
+const oranienbaum = Tangerine({
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal"], // optional
+  variable: "--font-heading",
   display: "swap",
 });
 
@@ -22,8 +30,8 @@ export default function RootLayout({
 }) {
   return (
     <ClerkProvider>
-      <html lang="en" className={outfit.variable}>
-        <body className="min-h-screen flex flex-col font-sans antialiased">
+      <html lang="en" className={`${outfit.variable} ${oranienbaum.variable}`}>
+        <body className="min-h-screen flex flex-col font-body antialiased">
           <main className="flex-1">
             {children}
             <Analytics />

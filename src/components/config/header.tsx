@@ -12,7 +12,7 @@ const Header = () => {
         <Button
           variant="link"
           nativeButton={false}
-          className="shrink-0 px-0 text-lg font-semibold text-slate-950 hover:text-emerald-800 sm:text-2xl"
+          className="shrink-0 px-0 font-heading text-5xl font-semibold text-slate-900 hover:text-emerald-800 sm:text-6xl"
           render={<Link href="/">ccfloans</Link>}
         />
 

@@ -30,7 +30,7 @@ const Footer = () => {
               ccfloans under Capital Crest Finance is an extra-ordinary loan
               provider with lowest interest rates.
             </p>
-            <p className="mt-2">
+            <p className="mt-2 ">
               &copy;{CURRENT_YEAR} ccfloans under Capital Crest Finance. All
               rights reserved.
             </p>
