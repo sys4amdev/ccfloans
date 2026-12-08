@@ -98,3 +98,11 @@
     @apply font-heading;
   }
 }
+
+.heading-h1 {
+  @apply text-3xl sm:text-5xl text-orange-600 font-light tracking-tight;
+}
+
+.heading-h2 {
+  @apply text-xl sm:text-2xl font-light;
+}

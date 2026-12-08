@@ -149,9 +149,7 @@ export function RepaymentDialog({
             </div>
 
             <div className="min-w-0 flex-1 space-y-1">
-              <DialogTitle className="text-lg font-semibold">
-                Record Payment
-              </DialogTitle>
+              <DialogTitle className="heading-h2">Record Payment</DialogTitle>
 
               <DialogDescription className="text-sm leading-relaxed">
                 {clientName ? `${clientName} · ` : ""}
@@ -332,37 +330,36 @@ export function RepaymentDialog({
               )}
 
               {/* Reference and date */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Field
-                  id="rp-reference"
-                  label="Reference Number"
-                  optional
-                  error={errors.referenceNumber?.message}
-                >
-                  <Input
-                    id="rp-reference"
-                    autoComplete="off"
-                    placeholder="Transaction reference"
-                    className="h-12"
-                    {...register("referenceNumber")}
-                  />
-                </Field>
 
-                <Field
+              <Field
+                id="rp-reference"
+                label="Reference Number"
+                optional
+                error={errors.referenceNumber?.message}
+              >
+                <Input
+                  id="rp-reference"
+                  autoComplete="off"
+                  placeholder="Transaction reference"
+                  className="h-12"
+                  {...register("referenceNumber")}
+                />
+              </Field>
+
+              <Field
+                id="rp-date"
+                label="Date Received"
+                error={errors.transactionDate?.message}
+              >
+                <Input
                   id="rp-date"
-                  label="Date Received"
-                  error={errors.transactionDate?.message}
-                >
-                  <Input
-                    id="rp-date"
-                    type="date"
-                    min={minDate}
-                    max={today}
-                    className="h-12 w-full"
-                    {...register("transactionDate")}
-                  />
-                </Field>
-              </div>
+                  type="date"
+                  min={minDate}
+                  max={today}
+                  className="h-12 w-full"
+                  {...register("transactionDate")}
+                />
+              </Field>
 
               {/* Notes */}
               <Field
@@ -465,7 +462,7 @@ export function RepaymentDialog({
             type="submit"
             form="repayment-form"
             variant="slide"
-            className="h-12 w-full text-sm sm:h-11"
+            className="h-12 sm:w-auto text-sm sm:h-11"
             disabled={isSubmitting || (alloc !== null && !alloc.ok)}
           >
             {isSubmitting ? (

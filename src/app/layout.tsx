@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Outfit, Tangerine } from "next/font/google";
+import { Outfit, Bebas_Neue } from "next/font/google";
 import "./globals.css";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Analytics } from "@vercel/analytics/next";
@@ -10,7 +10,7 @@ const outfit = Outfit({
   display: "swap",
 });
 
-const oranienbaum = Tangerine({
+const oranienbaum = Bebas_Neue({
   subsets: ["latin"],
   weight: ["400"],
   style: ["normal"], // optional

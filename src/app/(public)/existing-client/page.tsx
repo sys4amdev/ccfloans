@@ -9,46 +9,48 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { MoveRight, ShieldCheck } from "lucide-react";
+import { MoveLeft, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 
 const LoanPage = () => {
   return (
     <>
-      <div className="max-w-7xl bg-background mx-auto flex flex-col min-h-screen">
-        <div className="bg-emerald-800 text-center text-white font-extrabold py-3 px-4 mb-6">
-          <h1 className="text-2xl  sm:text-3xl">Existing Customer Form</h1>
+      <div className="bg-emerald-800  ">
+        <div className="max-w-7xl mx-auto text-white font-extrabold py-3 px-4 mb-6">
+          <h1 className="text-3xl sm:text-5xl">Existing Customer Form</h1>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-7 px-2 gap-4 sm:gap-12">
-          <section className="sm:col-span-1 px-4">
-            <Breadcrumb className="mb-4 sm:mb-8">
-              <BreadcrumbList>
-                <BreadcrumbItem>
-                  <BreadcrumbLink render={<Link href="/" />}>
-                    Home{" "}
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
+      </div>
+      <div className="max-w-7xl bg-background mx-auto flex flex-col min-h-screen">
+        <section className="flex flex-col items-start justify-start gap-4 px-4">
+          <Breadcrumb>
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink render={<Link href="/" />}>
+                  Home{" "}
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
 
-                <BreadcrumbItem>
-                  <BreadcrumbPage>Apply now</BreadcrumbPage>
-                </BreadcrumbItem>
-              </BreadcrumbList>
-            </Breadcrumb>
-            <div className="flex flex-col items-start justify-center">
-              <Link
-                href="/new-client"
-                className="shrink-0 text-sm font-medium text-orange-600 transition-colors hover:text-orange-700"
-              >
-                New customer? Register here
-                <MoveRight className="ml-1 inline size-3.5" />
-              </Link>
-            </div>
-          </section>
+              <BreadcrumbItem>
+                <BreadcrumbPage>Apply now</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
+          <div className="flex flex-col py-3 items-start justify-center">
+            <Link
+              href="/new-client"
+              className="shrink-0 text-sm font-medium text-orange-600 transition-colors hover:text-orange-700"
+            >
+              New customer? Register here
+              <MoveLeft className="ml-1 inline size-3.5" />
+            </Link>
+          </div>
+        </section>
+        <div className="grid grid-cols-1 sm:grid-cols-5 px-2 gap-4 sm:gap-12">
           <section className="sm:col-span-3 px-4 border border-slate-200 py-4">
             <ExistingClientForm />
           </section>
-          <section className="px-4 py-6 sm:col-span-3">
+          <section className="px-4 py-6 sm:col-span-2">
             {/* Security notice */}
             <div className="flex items-start gap-3 rounded-lg bg-slate-50 p-3.5">
               <ShieldCheck className="mt-0.5 size-4 shrink-0 text-slate-600" />

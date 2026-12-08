@@ -7,47 +7,53 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { MoveLeft } from "lucide-react";
+import { MoveRight } from "lucide-react";
 import Link from "next/link";
 
 function NewCustomerPage() {
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-8">
-      <div className="bg-emerald-800 text-center text-white font-extrabold py-3 px-4 mb-6">
-        <h1 className="text-2xl  sm:text-3xl">
-          New Customer Form: Registar & apply
-        </h1>
-        <p className="mt-0.5 text-xs font-light  text-slate-300 sm:text-sm">
-          3 short steps · about 2 minutes
-        </p>
-      </div>
-      <div className="flex flex-col sm:flex-row items-center justify-between">
-        <Breadcrumb className="mb-4 sm:mb-8">
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink render={<Link href="/" />}>Home </BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-
-            <BreadcrumbItem>
-              <BreadcrumbPage>Register</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
-        <div className="flex flex-col items-start justify-center">
-          <Link
-            href="/existing-client"
-            className="shrink-0 text-sm font-medium text-orange-600 transition-colors hover:text-orange-700"
-          >
-            <MoveLeft className="mr-1 inline size-3.5" />
-            Apply here: Existing Customer
-          </Link>
+    <>
+      <div className="bg-emerald-800 text-white font-extrabold py-3 px-4 mb-6">
+        <div className="max-w-7xl mx-auto px-4">
+          <h1 className="text-3xl sm:text-5xl">
+            New Customer Form: Registar & apply
+          </h1>
+          <p className="mt-0.5 text-xs font-light  text-slate-300 sm:text-sm">
+            3 short steps · about 2 minutes
+          </p>
         </div>
       </div>
-      <section className="px-4 mx-auto max-w-5xl">
-        <ApplicationForm />
-      </section>
-    </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-8">
+        <div className="flex flex-col sm:flex-row items-center justify-between">
+          <Breadcrumb className="mb-4 sm:mb-8">
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink render={<Link href="/" />}>
+                  Home{" "}
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+
+              <BreadcrumbItem>
+                <BreadcrumbPage>Register</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
+          <div className="flex flex-col items-start justify-center">
+            <Link
+              href="/existing-client"
+              className="shrink-0 text-sm font-medium text-orange-600 transition-colors hover:text-orange-700"
+            >
+              Existing Client? Apply here
+              <MoveRight className="mr-1 inline size-3.5" />
+            </Link>
+          </div>
+        </div>
+        <section className="px-4 mx-auto max-w-5xl">
+          <ApplicationForm />
+        </section>
+      </div>
+    </>
   );
 }
 

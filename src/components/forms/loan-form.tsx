@@ -126,7 +126,7 @@ export function LoanForm({
         <div className="min-w-0 lg:col-span-3">
           <Card className="min-w-0">
             <CardHeader className="space-y-1.5 p-4 sm:p-6">
-              <CardTitle className="text-lg sm:text-xl">
+              <CardTitle className="text-xl sm:text-2xl font-light">
                 Loan Information
               </CardTitle>
               <CardDescription className="text-sm leading-relaxed">
@@ -277,7 +277,7 @@ export function LoanForm({
         <div className="min-w-0 lg:col-span-2">
           <Card className="min-w-0 lg:sticky lg:top-6">
             <CardHeader className="space-y-1.5 p-4 sm:p-6">
-              <CardTitle className="text-lg sm:text-xl">
+              <CardTitle className="text-xl sm:text-2xl font-light">
                 Calculation Preview
               </CardTitle>
               <CardDescription className="text-sm leading-relaxed">

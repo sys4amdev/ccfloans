@@ -8,7 +8,7 @@ import { requireAdmin } from "@/lib/auth";
 import { todayPng } from "@/lib/calculations";
 import { LoanForm } from "@/components/forms/loan-form";
 import { Suspense } from "react";
-import { Skeleton } from "@/components/ui/skeleton";
+import Loading from "@/app/loading";
 
 export default function NewLoanPage({
   searchParams,
@@ -16,7 +16,7 @@ export default function NewLoanPage({
   searchParams: Promise<{ clientId?: string }>;
 }) {
   return (
-    <Suspense fallback={<Skeleton />}>
+    <Suspense fallback={<Loading />}>
       <NewLoan searchParams={searchParams} />
     </Suspense>
   );
@@ -47,7 +47,7 @@ async function NewLoan({
   return (
     <div className="mx-auto w-full min-w-0 space-y-5 pb-6 sm:space-y-6">
       <div className="space-y-2">
-        <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
+        <h1 className="text-3xl font-light text-orange-600 sm:text-5xl">
           New Loan
         </h1>
 

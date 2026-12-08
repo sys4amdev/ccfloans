@@ -35,7 +35,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Skeleton } from "@/components/ui/skeleton";
+import Loading from "@/app/loading";
 
 const LIMIT = 100;
 
@@ -45,7 +45,7 @@ export default function RepaymentsPage({
   searchParams: Promise<{ q?: string }>;
 }) {
   return (
-    <Suspense fallback={<Skeleton />}>
+    <Suspense fallback={<Loading />}>
       <Repayments searchParams={searchParams} />
     </Suspense>
   );
@@ -142,9 +142,7 @@ async function Repayments({
     <div className="space-y-8 sm:space-y-10">
       {/* Page heading */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-          Repayments
-        </h1>
+        <h1 className="heading-h1">Repayments</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Record loan repayments and track recent transactions.
         </p>
@@ -153,7 +151,7 @@ async function Repayments({
       {/* Record a payment */}
       <section className="space-y-5">
         <div className="space-y-1">
-          <h2 className="text-lg font-semibold sm:text-xl">Record a Payment</h2>
+          <h2 className="heading-h2">Record a Payment</h2>
           <p className="text-sm text-muted-foreground">
             Select an open loan to record a repayment.
           </p>
@@ -429,9 +427,7 @@ async function Repayments({
       {/* Recent repayments */}
       <section className="space-y-4">
         <div className="space-y-1">
-          <h2 className="text-lg font-semibold sm:text-xl">
-            Recent Repayments
-          </h2>
+          <h2 className="heading-h2">Recent Repayments</h2>
           <p className="text-sm text-muted-foreground">
             View recently recorded loan payments.
           </p>

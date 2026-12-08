@@ -19,7 +19,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Suspense } from "react";
-import { Skeleton } from "@/components/ui/skeleton";
+import Loading from "@/app/loading";
 
 const PAGE_SIZE = 20;
 
@@ -29,7 +29,7 @@ export default function ClientsPage({
   searchParams: Promise<{ q?: string; page?: string; archived?: string }>;
 }) {
   return (
-    <Suspense fallback={<Skeleton />}>
+    <Suspense fallback={<Loading />}>
       <Clients searchParams={searchParams} />
     </Suspense>
   );
@@ -110,7 +110,9 @@ async function Clients({
       {/* Page heading */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Clients</h1>
+          <h1 className="text-3xl sm:text-5xl font-light text-orange-600">
+            Clients
+          </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Manage your registered clients and their accounts.
           </p>

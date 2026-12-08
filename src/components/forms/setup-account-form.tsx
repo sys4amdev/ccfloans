@@ -53,9 +53,7 @@ export function AccountForm() {
           </div>
 
           <div className="min-w-0 space-y-1">
-            <CardTitle className="text-base sm:text-lg">
-              Business Bank Account
-            </CardTitle>
+            <CardTitle className="heading-h2">Business Bank Account</CardTitle>
             <CardDescription className="text-sm leading-relaxed">
               Add a company bank account for loan disbursements and repayments.
             </CardDescription>
@@ -68,7 +66,12 @@ export function AccountForm() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
             {/* Bank Name */}
             <div className="min-w-0 space-y-2">
-              <Label htmlFor="bankName">Bank Name *</Label>
+              <Label
+                htmlFor="bankName"
+                className="text-base/normal sm:text-lg/snug"
+              >
+                Bank Name *
+              </Label>
               <Input
                 id="bankName"
                 name="bankName"

@@ -40,8 +40,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Suspense } from "react";
-import { Skeleton } from "@/components/ui/skeleton";
 import { MoveDownLeft } from "lucide-react";
+import Loading from "@/app/loading";
 
 export default function ClientProfilePage({
   params,
@@ -49,7 +49,7 @@ export default function ClientProfilePage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense fallback={<Skeleton />}>
+    <Suspense fallback={<Loading />}>
       <ClientProfile params={params} />
     </Suspense>
   );
@@ -150,7 +150,7 @@ async function ClientProfile({ params }: { params: Promise<{ id: string }> }) {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="wrap-break-word text-2xl font-bold tracking-tight sm:text-3xl">
+              <h1 className="wrap-break-word text-2xl font-light text-orange-600 tracking-wider sm:text-3xl">
                 {client.fullName}
               </h1>
               <Badge variant={archived ? "secondary" : "outline"}>
@@ -211,7 +211,9 @@ async function ClientProfile({ params }: { params: Promise<{ id: string }> }) {
       {/* Client details */}
       <Card className="min-w-0">
         <CardHeader className="pb-3">
-          <CardTitle className="text-lg">Client Details</CardTitle>
+          <CardTitle className="text-xl sm:text-2xl font-light">
+            Client Details
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <dl className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
@@ -234,9 +236,7 @@ async function ClientProfile({ params }: { params: Promise<{ id: string }> }) {
       <section className="min-w-0 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold tracking-tight">
-              Bank Accounts
-            </h2>
+            <h2 className="text-xl sm:text-2xl font-light">Bank Accounts</h2>
             <p className="text-sm text-muted-foreground">
               Client&apos;s registered bank accounts.
             </p>
@@ -377,7 +377,7 @@ async function ClientProfile({ params }: { params: Promise<{ id: string }> }) {
       {/* Loan history */}
       <section className="min-w-0 space-y-3">
         <div>
-          <h2 className="text-lg font-semibold tracking-tight">Loan History</h2>
+          <h2 className="text-xl sm:text-2xl font-light">Loan History</h2>
           <p className="text-sm text-muted-foreground">
             All loans associated with this client.
           </p>
@@ -532,9 +532,7 @@ async function ClientProfile({ params }: { params: Promise<{ id: string }> }) {
       {/* Repayment history */}
       <section className="min-w-0 space-y-3">
         <div>
-          <h2 className="text-lg font-semibold tracking-tight">
-            Repayment History
-          </h2>
+          <h2 className="text-xl sm:text-2xl font-light">Repayment History</h2>
           <p className="text-sm text-muted-foreground">
             Payments and transaction records.
           </p>
@@ -650,7 +648,7 @@ async function ClientProfile({ params }: { params: Promise<{ id: string }> }) {
       {/* Documents */}
       <section className="min-w-0 space-y-3">
         <div>
-          <h2 className="text-lg font-semibold tracking-tight">Documents</h2>
+          <h2 className="text-xl sm:text-2xl font-light">Documents</h2>
           <p className="text-sm text-muted-foreground">
             Client agreements and supporting documents.
           </p>
@@ -676,9 +674,7 @@ async function ClientProfile({ params }: { params: Promise<{ id: string }> }) {
       {/* Email history */}
       <section className="min-w-0 space-y-3">
         <div>
-          <h2 className="text-lg font-semibold tracking-tight">
-            Email History
-          </h2>
+          <h2 className="text-xl sm:text-2xl font-light">Email History</h2>
           <p className="text-sm text-muted-foreground">
             Previous email communications with this client.
           </p>
