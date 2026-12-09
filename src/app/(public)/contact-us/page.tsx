@@ -1,13 +1,16 @@
 // src/app/contact-us/page.tsx
 
-import type { Metadata } from "next";
 import { Mail, MessageCircle, MoveUpRight, Phone } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "Contact Us  ccfloans",
+import { JsonLd } from "@/components/json-ld";
+import { contactPageJsonLd, organizationJsonLd, pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: "Contact Us",
   description:
-    "Get in touch with ccfloans. Call, email or chat with us on WhatsApp.",
-};
+    "Contact CCFLoans in Papua New Guinea. Find our phone, email and address, or send us your questions about applying for a loan.",
+  path: "/contact",
+});
 
 const PHONE = "+675 7976 0798";
 const EMAIL = "info@ccfloans.com";
@@ -33,6 +36,8 @@ const contacts = [
 export default function ContactUsPage() {
   return (
     <>
+      <JsonLd data={organizationJsonLd()} />
+      <JsonLd data={contactPageJsonLd()} />
       <div className="bg-emerald-800  ">
         <div className="max-w-3xl mx-auto text-white font-extrabold py-6 px-4 mb-6">
           <h1 className="text-3xl sm:text-5xl flex">

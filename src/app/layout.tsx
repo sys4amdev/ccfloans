@@ -3,6 +3,7 @@ import { Outfit, Bebas_Neue } from "next/font/google";
 import "./globals.css";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Analytics } from "@vercel/analytics/next";
+import { isProduction, site } from "@/lib/site";
 
 const outfit = Outfit({
   subsets: ["latin"],
@@ -19,10 +20,21 @@ const oranienbaum = Bebas_Neue({
 });
 
 export const metadata: Metadata = {
-  title: "CCF Loans",
-  description: "Personal Loan Application",
+  metadataBase: new URL(site.url),
+  title: {
+    default: `${site.name} | Apply for a Loan Online`,
+    template: `%s | ${site.name}`,
+  },
+  description: site.description,
+  applicationName: site.name,
+  formatDetection: { telephone: false },
+  // Previews and local builds are never indexed
+  robots: isProduction ? undefined : { index: false, follow: false },
+  // After you add the site in Google Search Console, put the code in this variable (optional)
+  verification: process.env.GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+    : undefined,
 };
-
 export default function RootLayout({
   children,
 }: {

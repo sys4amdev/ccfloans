@@ -10,6 +10,15 @@ import {
 import { MoveRight } from "lucide-react";
 import Link from "next/link";
 
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: "Apply for a Loan: New Customers",
+  description:
+    "New to CCFLoans? Apply for a loan in three short steps. Have your bank account details and a photo of your ID ready. Approval is not guaranteed.",
+  path: "/new-client",
+});
+
 function NewCustomerPage() {
   return (
     <>
