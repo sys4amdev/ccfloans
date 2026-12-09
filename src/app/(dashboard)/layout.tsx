@@ -6,6 +6,13 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 
 export const instant = false;
 
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Sign in", // use "Access denied" on that page, "Admin" in the dashboard layout
+  robots: { index: false, follow: false },
+};
+
 export default async function DashboardLayout({
   children,
 }: {

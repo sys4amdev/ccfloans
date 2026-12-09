@@ -4,11 +4,22 @@ import { Button } from "@/components/ui/button";
 import { MoveUpRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { JsonLd } from "@/components/json-ld";
+import { organizationJsonLd, pageMetadata } from "@/lib/seo";
+import { site } from "@/lib/site";
+
+export const metadata = pageMetadata({
+  title: "CCFLoans | Apply for a Loan Online in Papua New Guinea",
+  description: site.description,
+  path: "",
+  absoluteTitle: true,
+});
 
 export default function HomePage() {
   return (
     <>
       {/* Pinned background image, behind everything */}
+      <JsonLd data={organizationJsonLd()} />
 
       <div className="pointer-events-none fixed inset-x-0 top-0 z-0">
         <div className="mx-auto h-100 overflow-hidden rounded-2xl sm:h-130">

@@ -12,6 +12,16 @@ import {
 import { MoveLeft, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: "Existing Client Loan Request",
+  description:
+    "Already a CCFLoans client? Request your next loan online by entering your name and account number. Our team will review it and contact you.",
+  path: "/existing-client",
+  // index: false,   // uncomment to keep this page out of search results
+});
+
 const LoanPage = () => {
   return (
     <>
