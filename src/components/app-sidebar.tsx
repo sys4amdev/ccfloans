@@ -48,14 +48,16 @@ export function AppSidebar() {
       <SidebarHeader className="bg-slate-100 px-4 pb-5 pt-2 text-emerald-900 group-data-[collapsible=icon]:px-2">
         {/* Collapsed Logo */}
         <div className="hidden items-center justify-center group-data-[collapsible=icon]:flex">
-          <div className="flex size-9 items-center justify-center rounded-xl bg-emerald-800 text-white">
-            <HomeIcon className="size-5" />
+          <div className="flex size-9 items-center justify-center rounded-full bg-emerald-800 text-white">
+            <HomeIcon className="size-4" />
           </div>
         </div>
 
         {/* Expanded Brand */}
         <div className="min-w-0 group-data-[collapsible=icon]:hidden">
-          <div className="text-2xl font-black tracking-tight">ccfloans</div>
+          <div className="text-3xl/snug sm:text-5xl/tight font-bold font-heading">
+            ccfloans
+          </div>
           <p className="text-xs font-medium tracking-wide text-slate-500">
             Capital Crest Finance
           </p>
