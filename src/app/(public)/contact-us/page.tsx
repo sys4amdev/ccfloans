@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { Mail, MessageCircle, MoveUpRight, Phone } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Contact Us | ccfloans",
+  title: "Contact Us  ccfloans",
   description:
     "Get in touch with ccfloans. Call, email or chat with us on WhatsApp.",
 };
