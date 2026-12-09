@@ -9,7 +9,7 @@ export const metadata = pageMetadata({
   title: "Apply for Personal Loan Online | Contact us",
   description:
     "Contact CCFLoans in Papua New Guinea. Find our phone, email and address, or send us your questions about applying for a loan.",
-  path: "/contact",
+  path: "/contact-us",
 });
 
 const PHONE = "+675 7976 0798";
