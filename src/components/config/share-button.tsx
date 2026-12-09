@@ -3,23 +3,22 @@
 import { useState } from "react";
 import { Share2, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { site } from "@/lib/site";
 
 export function ShareButton() {
   const [copied, setCopied] = useState(false);
 
   const handleShare = async () => {
     const shareData = {
-      title: "Top Online Personal Loan in PNG |  CCFLoans ",
-      text: "Apply Online for Personal Loans across PNG",
-      url: window.location.origin,
+      title: "Top Online Personal Loan in PNG | CCFLoans",
+      text: "Apply online for personal loans across Papua New Guinea with CCFLoans.",
+      url: `${site.url}/`,
     };
 
     try {
-      // Open native device sharing menu
       if (navigator.share) {
         await navigator.share(shareData);
       } else {
-        // Fallback for unsupported browsers
         await navigator.clipboard.writeText(shareData.url);
         setCopied(true);
         setTimeout(() => setCopied(false), 2500);
@@ -40,7 +39,7 @@ export function ShareButton() {
       variant="slide"
       className="fixed bottom-5 right-5 z-50 size-14 rounded-full bg-emerald-800 text-white shadow-xl hover:bg-emerald-900"
       aria-label="Share CCF Loans"
-      title="Share via"
+      title="Share CCF Loans"
     >
       {copied ? <Check className="size-6" /> : <Share2 className="size-6" />}
     </Button>

@@ -94,7 +94,7 @@ export function contactPageJsonLd() {
     "@context": "https://schema.org",
     "@type": "ContactPage",
     name: `Contact ${site.name}`,
-    url: `${site.url}${localPath("/contact")}`,
+    url: `${site.url}${localPath("/contact-us")}`,
     mainEntity: {
       "@id": `${site.url}/#organization`,
     },

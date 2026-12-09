@@ -9,7 +9,7 @@ import { organizationJsonLd, pageMetadata } from "@/lib/seo";
 import { site } from "@/lib/site";
 
 export const metadata = pageMetadata({
-  title: "Personal loan apply online PNG, Top online loan company| CCFLoans",
+  title: "Fast Online Personal Loans in PNG | CCFLoans",
   description: site.description,
   path: "",
   absoluteTitle: true,
