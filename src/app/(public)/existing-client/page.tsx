@@ -15,7 +15,7 @@ import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Existing Client Loan Request",
+  title: "Personal Online loan with lowers Interest Rate",
   description:
     "Already a CCFLoans client? Request your next loan online by entering your name and account number. Our team will review it and contact you.",
   path: "/existing-client",

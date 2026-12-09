@@ -6,7 +6,7 @@ import { JsonLd } from "@/components/json-ld";
 import { contactPageJsonLd, organizationJsonLd, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Contact Us",
+  title: "Apply for Personal Loan Online | Contact us",
   description:
     "Contact CCFLoans in Papua New Guinea. Find our phone, email and address, or send us your questions about applying for a loan.",
   path: "/contact",
