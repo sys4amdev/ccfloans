@@ -35,41 +35,48 @@ export default function HomePage() {
       <div aria-hidden className="h-56 sm:h-72 lg:h-96" />
 
       {/* Content slides up over the image */}
-      <section className="relative z-10 flex w-full min-h-[50vh] items-center bg-background">
-        <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:pb-20">
-          <div className="grid items-end gap-8 lg:grid-cols-2 lg:gap-16">
-            {/* Left: brand + headline */}
-            <div>
-              <p className="text-sm font-medium uppercase tracking-widest text-orange-600">
-                <span className="lowercase">ccfloans </span>
-                <MoveUpRight /> Capital Crest Finance
-              </p>
-              <h1 className="mt-8 text-4xl font-bold tracking-tight text-slate-950  sm:text-6xl">
+      <section className="relative z-10 flex pb-12 w-full items-center bg-background">
+        <div className="mx-auto w-full max-w-6xl px-4">
+          <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+            {/* Left: Brand + Headline */}
+            <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
+              <div className="relative flex h-40 w-40 items-center justify-center sm:h-56 sm:w-56 lg:h-64 lg:w-64">
+                <Image
+                  src="/bg-removed-white-logo.png"
+                  alt="Capital Crest Finance logo"
+                  fill
+                  priority
+                  sizes="(max-width: 640px) 136px, 224px"
+                  className="object-contain"
+                />
+              </div>
+
+              <h1 className="text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
                 Loans that support your community
               </h1>
             </div>
 
-            {/* Right: description + CTA */}
-            <div className="flex flex-col gap-6 mt-8  sm:gap-8">
+            {/* Right: Description + CTA */}
+            <div className="mt-2 flex flex-col items-center gap-6 text-center sm:gap-8 lg:items-start lg:text-left">
               <p className="max-w-prose text-base leading-relaxed text-slate-900 lg:text-xl">
                 Clear terms, fair rates and an application you can complete
                 online, from wherever you are.
               </p>
-              <div>
-                <Button
-                  nativeButton={false}
-                  className="px-4 py-6 sm:w-auto"
-                  variant="slide"
-                  render={
-                    <Link
-                      href="/existing-client"
-                      className="flex items-center gap-2 text-base sm:text-xl font-normal"
-                    >
-                      Apply now <MoveUpRight className="size-3 sm:size-5" />
-                    </Link>
-                  }
-                />
-              </div>
+
+              <Button
+                nativeButton={false}
+                className="px-4 py-6 sm:w-auto"
+                variant="slide"
+                render={
+                  <Link
+                    href="/existing-client"
+                    className="flex items-center gap-2 text-base font-normal sm:text-xl"
+                  >
+                    Apply now
+                    <MoveUpRight className="size-3 sm:size-5" />
+                  </Link>
+                }
+              />
             </div>
           </div>
         </div>
