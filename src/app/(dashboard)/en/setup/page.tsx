@@ -1,6 +1,20 @@
+import Loading from "@/app/loading";
 import { AccountForm } from "@/components/forms/setup-account-form";
+import { RegisteredAccounts } from "@/components/registered-accounts";
+import { requireAdmin } from "@/lib/auth";
+import { Suspense } from "react";
 
 export default function SetupPage() {
+  return (
+    <Suspense fallback={<Loading />}>
+      <Setup />
+    </Suspense>
+  );
+}
+
+async function Setup() {
+  await requireAdmin();
+
   return (
     <div className="min-w-0 space-y-6 sm:space-y-8">
       {/* Page Header */}
@@ -21,11 +35,11 @@ export default function SetupPage() {
         <div className="space-y-1">
           <h2 className="heading-h2">Registered Accounts</h2>
           <p className="text-sm text-muted-foreground">
-            View and manage your existing business bank accounts.
+            View your existing business bank accounts.
           </p>
         </div>
 
-        {/* Place your registered bank accounts table or responsive list here */}
+        <RegisteredAccounts />
       </section>
     </div>
   );

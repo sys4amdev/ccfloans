@@ -22,7 +22,7 @@ export async function EmailSection({ loan }: { loan: Loan }) {
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl sm:text-2xl font-light">Emails</h2>
+        <h2 className="heading-h2">Emails</h2>
       </div>
 
       <div className="space-y-4 rounded-xl border bg-card p-3 sm:p-5">

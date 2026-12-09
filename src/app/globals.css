@@ -104,5 +104,5 @@
 }
 
 .heading-h2 {
-  @apply text-xl sm:text-2xl font-light;
+  @apply text-xl sm:text-2xl font-light text-slate-800;
 }
