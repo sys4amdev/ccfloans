@@ -29,7 +29,10 @@ export const metadata: Metadata = {
   applicationName: site.name,
   formatDetection: { telephone: false },
   // Previews and local builds are never indexed
-  robots: isProduction ? undefined : { index: false, follow: false },
+  robots: {
+    index: isProduction,
+    follow: isProduction,
+  },
   // After you add the site in Google Search Console, put the code in this variable (optional)
   verification: process.env.GOOGLE_SITE_VERIFICATION
     ? { google: process.env.GOOGLE_SITE_VERIFICATION }
