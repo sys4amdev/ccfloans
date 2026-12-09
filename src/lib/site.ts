@@ -17,7 +17,7 @@ export const site = {
 };
 
 // Change this one value if the language prefix ever changes
-export const LOCALE_PREFIX = "/en";
+export const LOCALE_PREFIX = "/";
 export const localPath = (path: string) => `${LOCALE_PREFIX}${path}`;
 export const absoluteUrl = (path: string) => `${site.url}${localPath(path)}`;
 
