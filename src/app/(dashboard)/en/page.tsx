@@ -1,7 +1,7 @@
 // src/app/(dashboard)/admin/page.tsx
 
 import { requireAdmin } from "@/lib/auth";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Suspense } from "react";
 import Link from "next/link";
 import { displayStatus, DUE_SOON_DAYS, todayPng } from "@/lib/calculations";
