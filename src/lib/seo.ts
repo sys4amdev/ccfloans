@@ -1,70 +1,102 @@
 import type { Metadata } from "next";
-import { localPath, site } from "@/lib/site";
+import { localPath, site, isProduction } from "@/lib/site";
 
 export function pageMetadata(o: {
   title: string;
   description: string;
-  path: string; // "" for the homepage
-  absoluteTitle?: boolean; // skip the "| CCFLoans" suffix
+  path: string;
+  absoluteTitle?: boolean;
   index?: boolean;
 }): Metadata {
-  const url = localPath(o.path); // resolved against metadataBase
+  const url = localPath(o.path);
+
   return {
     title: o.absoluteTitle ? { absolute: o.title } : o.title,
+
     description: o.description,
-    alternates: { canonical: url },
+
+    alternates: {
+      canonical: url,
+    },
+
     openGraph: {
       type: "website",
       url,
       siteName: site.name,
       title: o.title,
       description: o.description,
-      locale: "en_GB",
+      locale: site.locale.replace("_", "-"),
     },
+
     twitter: {
       card: "summary_large_image",
       title: o.title,
       description: o.description,
     },
-    robots: o.index === false ? { index: false, follow: true } : undefined,
+
+    robots: {
+      index: o.index !== false && isProduction,
+      follow: true,
+    },
   };
 }
 
-/** Structured data for search engines. Empty details are left out, never faked. */
+/**
+ * Organization structured data.
+ * Only verified public business information is included.
+ */
 export function organizationJsonLd() {
   const { phone, email, address, social } = site;
+
   const hasAddress = Boolean(address.street || address.locality);
+
   return {
     "@context": "https://schema.org",
     "@type": "FinancialService",
     "@id": `${site.url}/#organization`,
+
     name: site.name,
+    legalName: site.legalName,
     url: site.url,
     description: site.description,
-    areaServed: { "@type": "Country", name: "Papua New Guinea" },
+
+    areaServed: {
+      "@type": "Country",
+      name: "Papua New Guinea",
+    },
+
+    currenciesAccepted: site.currency,
+
     ...(phone ? { telephone: phone } : {}),
     ...(email ? { email } : {}),
+
     ...(hasAddress
       ? {
           address: {
             "@type": "PostalAddress",
             ...(address.street ? { streetAddress: address.street } : {}),
-            addressLocality: address.locality,
-            addressRegion: address.region,
-            addressCountry: "PG",
+            ...(address.locality ? { addressLocality: address.locality } : {}),
+            ...(address.region ? { addressRegion: address.region } : {}),
+            addressCountry: site.country,
           },
         }
       : {}),
+
     ...(social.length > 0 ? { sameAs: social } : {}),
   };
 }
 
+/**
+ * Public contact page structured data.
+ */
 export function contactPageJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "ContactPage",
     name: `Contact ${site.name}`,
-    url: `${site.url}${localPath("/contact")}`,
-    mainEntity: { "@id": `${site.url}/#organization` },
+    url: `${site.url}${localPath("/contact-us")}`,
+    mainEntity: {
+      "@id": `${site.url}/#organization`,
+    },
   };
 }

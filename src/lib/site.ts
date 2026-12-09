@@ -3,10 +3,12 @@ const raw = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 export const site = {
   name: "CCFLoans",
   legalName: "Capital Crest Finance",
+
+  // Public website URL
   url: raw.replace(/\/+$/, ""),
 
   description:
-    "Apply online for a loan from CCFLoans in Papua New Guinea. Complete a short form and our team will review your application and contact you.",
+    "Apply for a personal loan online in Papua New Guinea with CCFLoans (Capital Crest Finance). Submit your application quickly and securely.",
 
   locale: "en_PG",
   country: "PG",
@@ -25,6 +27,7 @@ export const site = {
   social: [] as string[],
 };
 
+// Public website paths only
 export const localPath = (path: string) =>
   path.startsWith("/") ? path : `/${path}`;
 

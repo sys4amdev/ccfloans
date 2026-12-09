@@ -3,23 +3,22 @@
 import { useState } from "react";
 import { Share2, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { site } from "@/lib/site";
 
 export function ShareButton() {
   const [copied, setCopied] = useState(false);
 
   const handleShare = async () => {
     const shareData = {
-      title: "CCF Loans - Capital Crest Finance",
-      text: "Looking for accessible financial solutions? Discover CCF Loans under Capital Crest Finance.",
-      url: window.location.origin,
+      title: "Top Online Personal Loan in PNG | CCFLoans",
+      text: "Apply online for personal loans across Papua New Guinea with CCFLoans.",
+      url: `${site.url}/`,
     };
 
     try {
-      // Open native device sharing menu
       if (navigator.share) {
         await navigator.share(shareData);
       } else {
-        // Fallback for unsupported browsers
         await navigator.clipboard.writeText(shareData.url);
         setCopied(true);
         setTimeout(() => setCopied(false), 2500);

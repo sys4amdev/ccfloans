@@ -22,14 +22,24 @@ const oranienbaum = Bebas_Neue({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} | Apply for a Loan Online`,
+    default: `${site.name} | Online Personal Loan Application in PNG`,
     template: `%s | ${site.name}`,
   },
   description: site.description,
   applicationName: site.name,
   formatDetection: { telephone: false },
+  keywords: [
+    "personal loan apply online PNG",
+    "online loan Papua New Guinea",
+    "CCFLoans",
+    "Capital Crest Finance",
+    "personal loan PNG",
+  ],
   // Previews and local builds are never indexed
-  robots: isProduction ? undefined : { index: false, follow: false },
+  robots: {
+    index: isProduction,
+    follow: isProduction,
+  },
   // After you add the site in Google Search Console, put the code in this variable (optional)
   verification: process.env.GOOGLE_SITE_VERIFICATION
     ? { google: process.env.GOOGLE_SITE_VERIFICATION }
