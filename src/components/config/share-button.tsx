@@ -9,8 +9,8 @@ export function ShareButton() {
 
   const handleShare = async () => {
     const shareData = {
-      title: "CCF Loans - Capital Crest Finance",
-      text: "Looking for accessible financial solutions? Discover CCF Loans under Capital Crest Finance.",
+      title: "Top Online Personal Loan in PNG |  CCFLoans ",
+      text: "Apply Online for Personal Loans across PNG",
       url: window.location.origin,
     };
 
@@ -40,7 +40,7 @@ export function ShareButton() {
       variant="slide"
       className="fixed bottom-5 right-5 z-50 size-14 rounded-full bg-emerald-800 text-white shadow-xl hover:bg-emerald-900"
       aria-label="Share CCF Loans"
-      title="Share CCF Loans"
+      title="Share via"
     >
       {copied ? <Check className="size-6" /> : <Share2 className="size-6" />}
     </Button>

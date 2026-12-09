@@ -3,6 +3,8 @@ const raw = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 export const site = {
   name: "CCFLoans",
   legalName: "Capital Crest Finance",
+
+  // Public website URL
   url: raw.replace(/\/+$/, ""),
 
   description:
@@ -25,6 +27,7 @@ export const site = {
   social: [] as string[],
 };
 
+// Public website paths only
 export const localPath = (path: string) =>
   path.startsWith("/") ? path : `/${path}`;
 
