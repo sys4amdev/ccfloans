@@ -74,7 +74,7 @@ function OpenLoanList({
     <section className="min-w-0 space-y-3">
       {/* Section heading */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-xl sm:text-2xl font-light">{title}</h2>
+        <h2 className="heading-h2">{title}</h2>
 
         <Link
           href={`/en/reports?report=${reportKey}`}
@@ -207,9 +207,7 @@ async function Dashboard() {
     <div className="w-full min-w-0 space-y-8">
       {/* Page heading */}
       <section className="space-y-1">
-        <h1 className="text-3xl font-light tracking-tight text-orange-600 sm:text-5xl">
-          Dashboard
-        </h1>
+        <h1 className="heading-h1">Dashboard</h1>
         <p className="text-sm text-muted-foreground">
           Overview of your loan portfolio and daily activities.
         </p>
@@ -266,7 +264,7 @@ async function Dashboard() {
       {/* Quick actions */}
       <section className="space-y-4">
         <div>
-          <h2 className="text-xl sm:text-2xl font-light">Quick Actions</h2>
+          <h2 className="heading-h2">Quick Actions</h2>
           <p className="text-sm text-muted-foreground">
             Common tasks and shortcuts.
           </p>
@@ -334,9 +332,7 @@ async function Dashboard() {
       <section className="min-w-0 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-xl sm:text-2xl font-light">
-              Recent Repayments
-            </h2>
+            <h2 className="heading-h2">Recent Repayments</h2>
             <p className="text-sm text-muted-foreground">
               Latest payments received.
             </p>
@@ -436,9 +432,7 @@ async function Dashboard() {
       <section className="min-w-0 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-xl sm:text-2xl font-light">
-              Recently Created Loans
-            </h2>
+            <h2 className="heading-h2">Recently Created Loans</h2>
             <p className="text-sm text-muted-foreground">
               Latest loan applications and records.
             </p>

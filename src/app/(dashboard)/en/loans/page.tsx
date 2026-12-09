@@ -107,9 +107,7 @@ async function Loans({
     <div className="w-full min-w-0 space-y-6">
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-3xl sm:text-5xl font-light text-orange-600 tracking-tight">
-          Loans
-        </h1>
+        <h1 className="heading-h1">Loans</h1>
 
         <Button
           nativeButton={false}

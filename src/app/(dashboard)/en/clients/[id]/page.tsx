@@ -150,9 +150,7 @@ async function ClientProfile({ params }: { params: Promise<{ id: string }> }) {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="wrap-break-word text-2xl font-light text-orange-600 tracking-wider sm:text-3xl">
-                {client.fullName}
-              </h1>
+              <h1 className="wrap-break-word heading-h1">{client.fullName}</h1>
               <Badge variant={archived ? "secondary" : "outline"}>
                 {archived ? "Archived" : "Active"}
               </Badge>
@@ -211,9 +209,7 @@ async function ClientProfile({ params }: { params: Promise<{ id: string }> }) {
       {/* Client details */}
       <Card className="min-w-0">
         <CardHeader className="pb-3">
-          <CardTitle className="text-xl sm:text-2xl font-light">
-            Client Details
-          </CardTitle>
+          <CardTitle className="heading-h2">Client Details</CardTitle>
         </CardHeader>
         <CardContent>
           <dl className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
@@ -236,7 +232,7 @@ async function ClientProfile({ params }: { params: Promise<{ id: string }> }) {
       <section className="min-w-0 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-xl sm:text-2xl font-light">Bank Accounts</h2>
+            <h2 className="heading-h2">Bank Accounts</h2>
             <p className="text-sm text-muted-foreground">
               Client&apos;s registered bank accounts.
             </p>
@@ -377,7 +373,7 @@ async function ClientProfile({ params }: { params: Promise<{ id: string }> }) {
       {/* Loan history */}
       <section className="min-w-0 space-y-3">
         <div>
-          <h2 className="text-xl sm:text-2xl font-light">Loan History</h2>
+          <h2 className="heading-h2">Loan History</h2>
           <p className="text-sm text-muted-foreground">
             All loans associated with this client.
           </p>
@@ -532,7 +528,7 @@ async function ClientProfile({ params }: { params: Promise<{ id: string }> }) {
       {/* Repayment history */}
       <section className="min-w-0 space-y-3">
         <div>
-          <h2 className="text-xl sm:text-2xl font-light">Repayment History</h2>
+          <h2 className="heading-h2">Repayment History</h2>
           <p className="text-sm text-muted-foreground">
             Payments and transaction records.
           </p>
@@ -648,7 +644,7 @@ async function ClientProfile({ params }: { params: Promise<{ id: string }> }) {
       {/* Documents */}
       <section className="min-w-0 space-y-3">
         <div>
-          <h2 className="text-xl sm:text-2xl font-light">Documents</h2>
+          <h2 className="heading-h2">Documents</h2>
           <p className="text-sm text-muted-foreground">
             Client agreements and supporting documents.
           </p>
@@ -674,7 +670,7 @@ async function ClientProfile({ params }: { params: Promise<{ id: string }> }) {
       {/* Email history */}
       <section className="min-w-0 space-y-3">
         <div>
-          <h2 className="text-xl sm:text-2xl font-light">Email History</h2>
+          <h2 className="heading-h2">Email History</h2>
           <p className="text-sm text-muted-foreground">
             Previous email communications with this client.
           </p>

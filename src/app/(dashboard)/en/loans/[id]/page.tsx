@@ -208,9 +208,7 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
       <section className="space-y-4">
         <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <h1 className="text-3xl sm:text-5xl text-orange-600 tracking-tight ">
-              Loan {loan.id.slice(0, 8)}
-            </h1>
+            <h1 className="heading-h1 ">Loan {loan.id.slice(0, 8)}</h1>
             <StatusBadge
               status={displayStatus(loan.status, loan.dueAt, today)}
             />
@@ -255,9 +253,7 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
       <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
         <Card className="min-w-0 overflow-hidden">
           <CardHeader className="pb-3">
-            <CardTitle className="text-xl sm:text-2xl font-light">
-              Loan Terms
-            </CardTitle>
+            <CardTitle className="heading-h2">Loan Terms</CardTitle>
           </CardHeader>
 
           <CardContent className="min-w-0">
@@ -337,9 +333,7 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
 
         <Card className="min-w-0 overflow-hidden">
           <CardHeader className="pb-3">
-            <CardTitle className="text-xl sm:text-2xl font-light">
-              Approval
-            </CardTitle>
+            <CardTitle className="heading-h2">Approval</CardTitle>
           </CardHeader>
 
           <CardContent className="min-w-0">
@@ -516,7 +510,7 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
       {/* Repayment history */}
       <section className="min-w-0 space-y-3">
         <div>
-          <h2 className="text-xl sm:text-2xl font-light">Repayment History</h2>
+          <h2 className="heading-h2">Repayment History</h2>
           <p className="text-sm text-muted-foreground">
             Payments received and their correction history.
           </p>
@@ -770,7 +764,7 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
       {/* Documents */}
       <section id="documents" className="min-w-0 space-y-3">
         <div>
-          <h2 className="text-xl sm:text-2xl font-light">Documents</h2>
+          <h2 className="heading-h2">Documents</h2>
           <p className="text-sm text-muted-foreground">
             Loan agreements, approval evidence and payment records.
           </p>
@@ -811,7 +805,7 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
       {/* Audit history */}
       <section className="min-w-0 space-y-3">
         <div>
-          <h2 className="text-xl sm:text-2xl font-light">Audit History</h2>
+          <h2 className="heading-h2">Audit History</h2>
           <p className="text-sm text-muted-foreground">
             Recorded activity and changes for this loan.
           </p>
