@@ -36,6 +36,9 @@ const defaults: ApplicationFormValues = {
   fullName: "",
   phone: "",
   email: "",
+  occupation: "",
+  company: "",
+  location: "",
   address: "",
   bankName: "",
   accountName: "",
@@ -335,6 +338,42 @@ export function ApplicationForm() {
                   placeholder="you@example.com"
                   className={inputCls}
                   {...field("email")}
+                />
+              </Field>
+              <Field
+                id="occupation"
+                label="Occupation"
+                error={errors.occupation?.message}
+              >
+                <Input
+                  autoComplete="occupation"
+                  placeholder="e.g. Teacher, Business Analyst, Security"
+                  className={inputCls}
+                  {...field("occupation")}
+                />
+              </Field>
+              <Field
+                id="company"
+                label="Company"
+                error={errors.company?.message}
+              >
+                <Input
+                  autoComplete="company"
+                  placeholder="e.g. BSP, Department of Finance"
+                  className={inputCls}
+                  {...field("company")}
+                />
+              </Field>
+              <Field
+                id="location"
+                label="Workplace Location"
+                error={errors.location?.message}
+              >
+                <Input
+                  autoComplete="location"
+                  placeholder="e.g. Brian Bell Vision City"
+                  className={inputCls}
+                  {...field("location")}
                 />
               </Field>
 
