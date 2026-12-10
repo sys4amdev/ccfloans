@@ -9,7 +9,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { MoveLeft, ShieldCheck } from "lucide-react";
+import { MoveLeft } from "lucide-react";
 import Link from "next/link";
 
 import { pageMetadata } from "@/lib/seo";
@@ -49,7 +49,7 @@ const LoanPage = () => {
           <div className="flex flex-col py-3 items-start justify-center">
             <Link
               href="/new-client"
-              className="shrink-0 text-sm font-medium text-orange-600 transition-colors hover:text-orange-700"
+              className="shrink-0 text-base sm:text-lg font-medium text-orange-600 transition-colors hover:text-orange-700"
             >
               New customer? Register here
               <MoveLeft className="ml-1 inline size-3.5" />
@@ -57,22 +57,10 @@ const LoanPage = () => {
           </div>
         </section>
         <div className="grid grid-cols-1 sm:grid-cols-5 px-2 gap-4 sm:gap-12">
-          <section className="sm:col-span-3 px-4 border border-slate-200 py-4">
+          <section className="sm:col-span-3 px-4 py-4">
             <ExistingClientForm />
           </section>
           <section className="px-4 py-6 sm:col-span-2">
-            {/* Security notice */}
-            <div className="flex items-start gap-3 rounded-lg bg-slate-50 p-3.5">
-              <ShieldCheck className="mt-0.5 size-4 shrink-0 text-slate-600" />
-
-              <p className="text-xs leading-relaxed text-slate-600">
-                <span className="font-semibold text-slate-800">
-                  Your security matters.
-                </span>{" "}
-                Never enter your PIN, internet banking password, card security
-                code or one-time code. We will never ask for these.
-              </p>
-            </div>
             <div className="relative h-150 space-y-6 mt-5">
               <video
                 className="absolute inset-0 h-full w-full object-cover object-center rounded-xl"

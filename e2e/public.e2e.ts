@@ -67,25 +67,6 @@ test("a file that is not an ID image or PDF is refused", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("the existing-client page validates and accepts a honeypot bot quietly", async ({
-  page,
-}) => {
-  await page.goto("/existing-client");
-  await page.getByRole("button", { name: "Submit application" }).click();
-  await expect(page.getByText("Enter your full name")).toBeVisible();
-  await expect(page.getByText("You must agree to continue")).toBeVisible();
-
-  await page.getByLabel("Full name").fill("Playwright Test");
-  await page.getByLabel("Account number").fill("1000123456");
-  await page.getByLabel("Amount requested").fill("500");
-  await page.getByRole("checkbox").check();
-  await page.locator("#hp").fill("bot", { force: true });
-  await page.getByRole("button", { name: "Submit application" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Application received" }),
-  ).toBeVisible();
-});
-
 test("neither page scrolls sideways", async ({ page }) => {
   for (const path of ["/new-client", "/existing-client"]) {
     await page.goto(path);

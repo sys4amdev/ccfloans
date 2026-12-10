@@ -42,7 +42,6 @@ const defaults: ApplicationFormValues = {
   accountNumber: "",
   branch: "",
   amountRequested: "",
-  preferredDuration: "",
   loanPurpose: "",
   notes: "",
   consent: false,
@@ -60,7 +59,7 @@ const STEPS = [
 // Every field on each step. Keep in sync with applicationSchema.
 const STEP_FIELDS: readonly (readonly FieldName[])[] = [
   ["fullName", "phone", "email", "address"],
-  ["amountRequested", "preferredDuration", "loanPurpose", "notes"],
+  ["amountRequested", "loanPurpose", "notes"],
   ["bankName", "accountName", "accountNumber", "branch", "consent"],
 ];
 
@@ -310,7 +309,7 @@ export function ApplicationForm() {
                   autoComplete="name"
                   placeholder="Your full name"
                   {...field("fullName")}
-                  className={`${inputCls} h-12 rounded-none`}
+                  className={`${inputCls} h-12 rounded-none uppercase`}
                 />
               </Field>
 
@@ -376,19 +375,10 @@ export function ApplicationForm() {
                 />
               </Field>
 
-              <Field
-                id="preferredDuration"
-                label="Repayment period"
-                optional
-                error={errors.preferredDuration?.message}
-              >
-                <Input
-                  placeholder="e.g. 14 days"
-                  autoComplete="off"
-                  className={inputCls}
-                  {...field("preferredDuration")}
-                />
-              </Field>
+              <Label className="text-sm text-slate-500">
+                Repayment period is 14 Days. For new customers amount lending is
+                less than K500.
+              </Label>
 
               <Field
                 id="loanPurpose"
@@ -413,12 +403,7 @@ export function ApplicationForm() {
                   <ChevronDown className="size-4 text-slate-400 transition-transform group-open:rotate-180" />
                 </summary>
                 <div className="px-4 pb-4">
-                  <Field
-                    id="notes"
-                    label="Note"
-                    optional
-                    error={errors.notes?.message}
-                  >
+                  <Field id="notes" label="" error={errors.notes?.message}>
                     <Textarea
                       rows={3}
                       placeholder="Anything else we should know?"
@@ -447,7 +432,7 @@ export function ApplicationForm() {
                 <Input
                   placeholder="Bank name"
                   autoComplete="off"
-                  className={inputCls}
+                  className={`${inputCls} uppercase`}
                   {...field("bankName")}
                 />
               </Field>
@@ -460,7 +445,7 @@ export function ApplicationForm() {
                 <Input
                   placeholder="As shown on your bank card"
                   autoComplete="off"
-                  className={inputCls}
+                  className={`${inputCls} uppercase`}
                   {...field("accountName")}
                 />
               </Field>
@@ -488,7 +473,7 @@ export function ApplicationForm() {
                 />
               </Field>
 
-              <p className="flex items-start gap-2 text-[11px] leading-relaxed text-slate-500 sm:text-xs">
+              <p className="flex items-start gap-2 text-sm leading-relaxed text-slate-500 sm:text-base">
                 <ShieldCheck className="mt-0.5 size-4 shrink-0" />
                 Never share your PIN, banking password, card code or one-time
                 password.
@@ -498,8 +483,8 @@ export function ApplicationForm() {
             <div className="">
               {/* ID upload */}
               <div className="space-y-3 border-t border-slate-200 pt-5 sm:pt-6">
-                <h4 className="text-sm font-semibold text-slate-900">
-                  Upload your ID
+                <h4 className="text-base sm:text-xl font-extralight text-slate-800">
+                  Upload your Work ID
                 </h4>
 
                 {!idCard ? (
