@@ -218,7 +218,7 @@ export function ClientFormDialog(
       <DialogContent className="flex h-dvh max-h-dvh w-full max-w-full flex-col gap-0 overflow-hidden rounded-none p-0 sm:h-auto sm:max-h-[90vh] sm:max-w-lg sm:rounded-xl">
         {/* Header */}
         <DialogHeader className="shrink-0 space-y-1 border-b px-4 py-4 text-left sm:px-6">
-          <DialogTitle className="text-lg">
+          <DialogTitle className="heading-h2 font-heading">
             {client ? "Edit Client Details" : "Register Client"}
           </DialogTitle>
 
@@ -258,10 +258,8 @@ export function ClientFormDialog(
               {/* Personal Information */}
               <div className="space-y-4">
                 <div className="border-b pb-2">
-                  <h3 className="text-sm font-semibold">
-                    Personal Information
-                  </h3>
-                  <p className="text-xs text-muted-foreground">
+                  <h3 className="heading-h2">Personal Information</h3>
+                  <p className="text-base text-muted-foreground">
                     Enter the client&apos;s contact details.
                   </p>
                 </div>
@@ -273,7 +271,7 @@ export function ClientFormDialog(
                 >
                   <Input
                     autoComplete="name"
-                    className="h-11"
+                    className="h-11 uppercase"
                     {...reg("fullName")}
                   />
                 </Field>
@@ -311,7 +309,7 @@ export function ClientFormDialog(
               {/* Address and Employment */}
               <div className="space-y-4">
                 <div className="border-b pb-2">
-                  <h3 className="text-sm font-semibold">Additional Details</h3>
+                  <h3 className="heading-h2">Additional Details</h3>
                   <p className="text-xs text-muted-foreground">
                     Address, workplace and location information.
                   </p>
@@ -365,7 +363,7 @@ export function ClientFormDialog(
               {/* Optional Bank Account */}
               {!client && (
                 <fieldset className="space-y-4 rounded-xl border p-4">
-                  <legend className="px-2 text-sm font-semibold">
+                  <legend className="px-2 heading-h2">
                     Bank Account (Optional)
                   </legend>
 
