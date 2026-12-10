@@ -38,7 +38,15 @@ export const applicationSchema = z.object({
       "Enter a valid PNG phone number, e.g. 7123 4567",
     ),
   email: optionalEmail,
+  occupation: z.string().trim().min(3, "Enter your Work Place").max(200),
+  company: z.string().trim().min(3, "Enter your Work Place").max(200),
+  location: z
+    .string()
+    .trim()
+    .min(3, "Enter the location of your work place")
+    .max(200),
   address: z.string().trim().min(3, "Enter your address or location").max(200),
+
   bankName: z
     .string()
     .trim()
