@@ -3,6 +3,8 @@
 import { z } from "zod";
 import { isValidDate } from "@/lib/calculations";
 import { emailTypes } from "@/lib/email-templates";
+import { normalizeAccountNumber } from "@/lib/account-number";
+import { phoneKey } from "@/lib/phone";
 
 // phase 3:
 
@@ -26,7 +28,8 @@ export const applicationSchema = z.object({
     .string()
     .trim()
     .min(2, "Enter your full name")
-    .max(100, "Please keep this under 100 characters"),
+    .max(100, "Please keep this under 100 characters")
+    .toUpperCase(),
   phone: z
     .string()
     .trim()
@@ -36,8 +39,18 @@ export const applicationSchema = z.object({
     ),
   email: optionalEmail,
   address: z.string().trim().min(3, "Enter your address or location").max(200),
-  bankName: z.string().trim().min(2, "Enter your bank name").max(100),
-  accountName: z.string().trim().min(2, "Enter the account name").max(100),
+  bankName: z
+    .string()
+    .trim()
+    .min(2, "Enter your bank name")
+    .max(100)
+    .toUpperCase(),
+  accountName: z
+    .string()
+    .trim()
+    .min(2, "Enter the account name")
+    .max(100)
+    .toUpperCase(),
   accountNumber: z
     .string()
     .trim()
@@ -47,8 +60,11 @@ export const applicationSchema = z.object({
     .string()
     .trim()
     .regex(AMOUNT, "Enter an amount in kina, e.g. 500 or 500.50")
-    .refine((v) => /[1-9]/.test(v), "Amount must be more than zero"),
-  preferredDuration: optionalText(50),
+    .refine((v) => Number(v) >= 50, "Minimum amount is K50.00")
+    .refine(
+      (v) => Number(v) <= 500,
+      "Maximum online request is K500. For amounts over K500, please message us on WhatsApp.",
+    ),
   loanPurpose: optionalText(200),
   notes: optionalText(1000),
   consent: z.boolean().refine((v) => v === true, "You must agree to continue"),
@@ -60,11 +76,6 @@ export const applicationServerSchema = applicationSchema.extend({
 });
 
 const validDate = z.string().refine(isValidDate, "Enter a valid date");
-
-export type ApplicationFormValues = z.infer<typeof applicationSchema>;
-
-export type ApplicationData = Omit<ApplicationFormValues, "hp">;
-export type existingApplicationData = Omit<existingApplicationFormValues, "hp">;
 
 // Phase 4.
 export const clientSchema = applicationSchema
@@ -140,10 +151,6 @@ export const accountEditSchema = accountSchema.extend({
       "Enter the account number (digits only)",
     ),
 });
-
-export type ClientFormValues = z.infer<typeof clientSchema>;
-export type ClientCreateValues = z.infer<typeof clientCreateSchema>;
-export type AccountFormValues = z.infer<typeof accountSchema>;
 
 // Phase 5.
 
@@ -333,24 +340,63 @@ export const reverseRepaymentSchema = z.object({
   confirmed: z.boolean().refine((v) => v === true, "Tick the box to confirm"),
 });
 
-// Existing clients: just enough to find them in the register
-export const existingApplicationSchema = z.object({
+export type ApplicationFormValues = z.infer<typeof applicationSchema>;
+export type ApplicationData = Omit<ApplicationFormValues, "hp">;
+export type ClientFormValues = z.infer<typeof clientSchema>;
+export type ClientCreateValues = z.infer<typeof clientCreateSchema>;
+export type AccountFormValues = z.infer<typeof accountSchema>;
+
+// version 2.0
+// Step 1: confirm the visitor is a registered client
+export const verifyClientSchema = z.object({
+  accountNumber: z
+    .string()
+    .trim()
+    .refine(
+      (v) => normalizeAccountNumber(v) !== null,
+      "Enter your account number using digits only",
+    ),
+  phone: z
+    .string()
+    .trim()
+    .refine(
+      (v) => phoneKey(v) !== null,
+      "Enter your phone number, for example 7123 4567",
+    ),
+});
+
+// Step 2: the short request form
+const existingBase = z.object({
   fullName: applicationSchema.shape.fullName,
-  accountNumber: applicationSchema.shape.accountNumber,
   amountRequested: applicationSchema.shape.amountRequested,
-  preferredDuration: optionalText(50),
+  differentAccount: z.boolean(),
   notes: optionalText(1000),
   consent: applicationSchema.shape.consent,
   hp: z.string().optional(), // honeypot
 });
 
-export const existingApplicationServerSchema = existingApplicationSchema.extend(
-  {
-    submissionId: z.uuid(),
-  },
+// Paying into another account needs the bank details in the notes
+const hasPayoutDetails = (v: { differentAccount: boolean; notes: string }) =>
+  !v.differentAccount || v.notes.length >= 10;
+const payoutDetailsIssue = {
+  path: ["notes"],
+  message: "Enter the bank, account name and account number to pay into",
+};
+
+export const existingApplicationSchema = existingBase.refine(
+  hasPayoutDetails,
+  payoutDetailsIssue,
 );
 
+export const existingApplicationServerSchema = existingBase
+  .extend({
+    submissionId: z.uuid(),
+    accountNumber: z.string().trim().max(40),
+    phone: z.string().trim().max(30),
+  })
+  .refine(hasPayoutDetails, payoutDetailsIssue);
+
+export type VerifyClientValues = z.infer<typeof verifyClientSchema>;
 export type existingApplicationFormValues = z.infer<
   typeof existingApplicationSchema
 >;
-export type ExistingApplicationData = Omit<existingApplicationFormValues, "hp">;

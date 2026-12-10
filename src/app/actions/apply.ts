@@ -16,8 +16,14 @@ import {
   markSubmitted,
   wasRecentlySubmitted,
 } from "@/lib/rate-limit";
+import { normalizeAccountNumber } from "@/lib/account-number";
+import { hitVerifyAccountLimit, hitVerifyIpLimit } from "@/lib/limiter";
+import { phoneKey } from "@/lib/phone";
+import { findRegisteredClients } from "@/lib/verify-client";
 
-export type ApplyResult = { ok: true } | { ok: false; error: string };
+export type ApplyResult =
+  | { ok: true }
+  | { ok: false; error: string; reverify?: boolean };
 
 const BAD: ApplyResult = {
   ok: false,
@@ -119,31 +125,81 @@ export async function submitApplication(input: unknown): Promise<ApplyResult> {
 export async function submitExistingApplication(
   input: unknown,
 ): Promise<ApplyResult> {
+  // 1. Server-side validation
   const parsed = existingApplicationServerSchema.safeParse(input);
   if (!parsed.success) return BAD;
-  const { hp, submissionId, ...data } = parsed.data;
+  const { hp, submissionId, accountNumber, phone, ...data } = parsed.data;
 
+  const account = normalizeAccountNumber(accountNumber);
+  const phoneLast7 = phoneKey(phone);
+  if (!account || !phoneLast7) {
+    return {
+      ok: false,
+      reverify: true,
+      error: "Please check your account number and phone number and try again.",
+    };
+  }
+
+  // 2. Honeypot: people never see this field. Pretend success, send nothing.
   if (hp) return { ok: true };
-  if (isRateLimited(await clientIp())) return TOO_MANY;
 
-  const fp = fingerprint([
-    "existing",
-    data.fullName.toLowerCase().replace(/\s+/g, " "),
-    digits(data.accountNumber),
-    data.amountRequested,
-  ]);
+  // 3. The same guess limits as the verification API
+  const ip = await clientIp();
+  if (hitVerifyIpLimit(ip).limited || hitVerifyAccountLimit(account).limited) {
+    return {
+      ok: false,
+      error: "Too many attempts. Please wait a while and try again.",
+    };
+  }
+
+  // 4. Check again that this really is a registered client. The first step cannot be skipped.
+  let matches: { id: string; fullName: string }[];
+  try {
+    matches = await findRegisteredClients(account, phoneLast7);
+  } catch {
+    console.error("Client check failed"); // never log the account or phone number
+    return {
+      ok: false,
+      error:
+        "We can't check your details right now. Please try again in a few minutes.",
+    };
+  }
+  if (matches.length === 0) {
+    return {
+      ok: false,
+      reverify: true,
+      error:
+        "We couldn't verify your details. Please check them and try again.",
+    };
+  }
+
+  // 5. Limit on real submissions
+  if (isRateLimited(ip)) return TOO_MANY;
+
+  // 6. Duplicate: the same request already sent in the last 10 minutes
+  const fp = fingerprint(["existing", account, data.amountRequested]);
   if (wasRecentlySubmitted(fp)) return { ok: true };
 
+  // 7. Send. The idempotency key stops Resend sending the same request twice.
   const payloadHash = createHash("sha256")
     .update(JSON.stringify(data))
     .digest("hex")
     .slice(0, 16);
   const result = await sendExistingClientEmail(
-    data,
+    {
+      fullName: data.fullName,
+      amountRequested: data.amountRequested,
+      differentAccount: data.differentAccount,
+      notes: data.notes,
+      accountDigits: account,
+      phone,
+      matches,
+    },
     new Date(),
     `existing-client/${submissionId}-${payloadHash}`,
   );
 
+  // 8. Success only if Resend accepted the email
   if (!result.ok) return NOT_SENT;
   markSubmitted(fp);
   return { ok: true };

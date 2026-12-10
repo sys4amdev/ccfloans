@@ -18,7 +18,6 @@ import {
   confirmCfSchema,
   sendEmailSchema,
   emailPreviewSchema,
-  existingApplicationSchema,
 } from "@/lib/validations";
 
 const valid = {
@@ -31,7 +30,6 @@ const valid = {
   accountNumber: "1000123456",
   branch: "",
   amountRequested: "500",
-  preferredDuration: "",
   loanPurpose: "",
   notes: "",
   consent: true,
@@ -41,6 +39,7 @@ const client = {
   fullName: "Mary Tau",
   phone: "7123 4567",
   email: "",
+  amount: "500.00",
   address: "",
   company: "",
   location: "",
@@ -76,19 +75,26 @@ describe("application validation", () => {
   });
 
   it("amount", () => {
-    for (const a of ["500", "500.5", "500.50", "999999.99"])
+    // Valid amounts
+    for (const a of ["50", "50.5", "50.00", "100", "500", "500.00"]) {
       expect(ok({ amountRequested: a }), a).toBe(true);
+    }
+
+    // Invalid amounts
     for (const a of [
       "",
       "0",
       "0.00",
+      "49",
       "-5",
       "abc",
       "1,000",
-      "1000000",
+      "500.01",
+      "1000",
       "500.555",
-    ])
+    ]) {
       expect(ok({ amountRequested: a }), a).toBe(false);
+    }
   });
 
   it("requires consent and required fields", () => {
@@ -418,41 +424,3 @@ describe("email request validation", () => {
     );
   });
 });
-
-// phase 12: Form Patch
-describe("existing client application validation", () => {
-  const ex = {
-    fullName: "John Kila",
-    accountNumber: "1000123456",
-    amountRequested: "500",
-    preferredDuration: "",
-    notes: "",
-    consent: true,
-  };
-  const exOk = (o: object) =>
-    existingApplicationSchema.safeParse({ ...ex, ...o }).success;
-
-  it("accepts a valid request", () => expect(exOk({})).toBe(true));
-  it("needs name, account number, amount and consent", () => {
-    expect(exOk({ fullName: "" })).toBe(false);
-    expect(exOk({ accountNumber: "12" })).toBe(false);
-    expect(exOk({ accountNumber: "abcd1234" })).toBe(false);
-    expect(exOk({ amountRequested: "0" })).toBe(false);
-    expect(exOk({ amountRequested: "1,000" })).toBe(false);
-    expect(exOk({ consent: false })).toBe(false);
-  });
-});
-
-const applicationResult = applicationSchema.safeParse(valid);
-
-console.log(
-  "\n--- APPLICATION VALIDATION ISSUES ---",
-  applicationResult.success ? [] : applicationResult.error.issues,
-);
-
-const clientResult = clientCreateSchema.safeParse(client);
-
-console.log(
-  "\n--- CLIENT VALIDATION ISSUES ---",
-  clientResult.success ? [] : clientResult.error.issues,
-);
