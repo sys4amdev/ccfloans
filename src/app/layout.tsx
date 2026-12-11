@@ -4,6 +4,8 @@ import "./globals.css";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Analytics } from "@vercel/analytics/next";
 import { isProduction, site } from "@/lib/site";
+import { Suspense } from "react";
+import { CookieBanner } from "@/components/config/cookie-banner";
 
 const outfit = Outfit({
   subsets: ["latin"],
@@ -54,10 +56,12 @@ export default function RootLayout({
     <ClerkProvider>
       <html lang="en" className={`${outfit.variable} ${oranienbaum.variable}`}>
         <body className="min-h-screen flex flex-col font-body antialiased">
-          <main className="flex-1">
-            {children}
-            <Analytics />
-          </main>
+          <main className="flex-1">{children}</main>
+
+          <Analytics />
+          <Suspense fallback={null}>
+            <CookieBanner />
+          </Suspense>
         </body>
       </html>
     </ClerkProvider>
