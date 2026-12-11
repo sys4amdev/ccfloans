@@ -38,7 +38,7 @@ function Stat({
   hint?: string;
 }) {
   return (
-    <Card className="h-full p-4">
+    <Card className="h-full p-4 bg-accent">
       <div className="flex flex-col gap-1">
         <p className="text-sm font-medium text-muted-foreground">{label}</p>
 
@@ -218,6 +218,15 @@ async function Dashboard() {
         aria-label="Summary"
         className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
       >
+        <Stat
+          label="Total Clients"
+          value={String(d.clients.active)}
+          hint={
+            d.clients.archived > 0
+              ? `${d.clients.archived} archived`
+              : "Registered clients"
+          }
+        />
         <Stat
           label="Active Loans"
           value={String(d.activeCount)}
