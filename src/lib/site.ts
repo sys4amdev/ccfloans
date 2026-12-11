@@ -3,6 +3,10 @@ const raw = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 export const site = {
   name: "CCFLoans",
   legalName: "Capital Crest Finance",
+  // The registered legal entity behind the CCFLoans trading name.
+  // Use the EXACT registered name (including "Limited" or "Ltd" if it is part of it).
+  tradingName: "CCFLoans",
+  registrationNumber: "", // optional: company registration number, shown in the footer if filled in
 
   // Public website URL
   url: raw.replace(/\/+$/, ""),

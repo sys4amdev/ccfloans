@@ -22,7 +22,7 @@ export const metadata = pageMetadata({
 function NewCustomerPage() {
   return (
     <>
-      <div className="bg-emerald-800 text-white font-extrabold py-3 px-4 mb-6">
+      <div className="bg-emerald-800 text-white font-extrabold py-3 px-4 mb-3">
         <div className="max-w-7xl mx-auto px-4">
           <h1 className="text-3xl sm:text-5xl">
             New Customer Form: Registar & apply
@@ -32,7 +32,7 @@ function NewCustomerPage() {
           </p>
         </div>
       </div>
-      <div className="max-w-7xl mx-auto px-4 sm:px-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 pb-12">
         <div className="flex flex-col sm:flex-row items-center justify-between">
           <Breadcrumb className="mb-4 sm:mb-8">
             <BreadcrumbList>
