@@ -121,57 +121,82 @@ export async function getOpenLoans(today: string): Promise<OpenLoan[]> {
   });
 }
 
+/** Registered clients: active (not archived) and archived. Counted fresh from the database. */
+export async function getClientCount(): Promise<{
+  active: number;
+  archived: number;
+}> {
+  const [row] = await db
+    .select({
+      active:
+        sql<number>`count(*) filter (where ${clients.archivedAt} is null)`.mapWith(
+          Number,
+        ),
+      archived:
+        sql<number>`count(*) filter (where ${clients.archivedAt} is not null)`.mapWith(
+          Number,
+        ),
+    })
+    .from(clients);
+  return row;
+}
+
 // ---------------------------------------------------------------
 // Dashboard
 // ---------------------------------------------------------------
 
 export async function getDashboard(today: string) {
-  const [open, lent, collected, todays, recentRepayments, recentLoans] =
-    await Promise.all([
-      getOpenLoans(today),
-      sumTx(eq(transactions.type, "Disbursement")),
-      sumTx(eq(transactions.type, "Repayment")),
-      sumTx(
-        and(
-          eq(transactions.type, "Repayment"),
-          eq(transactions.transactionDate, today),
-        ),
+  const [
+    open,
+    lent,
+    collected,
+    todays,
+    recentRepayments,
+    recentLoans,
+    clientCounts,
+  ] = await Promise.all([
+    getOpenLoans(today),
+    sumTx(eq(transactions.type, "Disbursement")),
+    sumTx(eq(transactions.type, "Repayment")),
+    sumTx(
+      and(
+        eq(transactions.type, "Repayment"),
+        eq(transactions.transactionDate, today),
       ),
-      db
-        .select({
-          id: transactions.id,
-          date: transactions.transactionDate,
-          amount: transactions.amount,
-          method: transactions.paymentMethod,
-          loanId: loans.id,
-          clientId: clients.id,
-          clientName: clients.fullName,
-        })
-        .from(transactions)
-        .innerJoin(loans, eq(transactions.loanId, loans.id))
-        .innerJoin(clients, eq(loans.clientId, clients.id))
-        .where(and(eq(transactions.type, "Repayment"), notReversed))
-        .orderBy(
-          desc(transactions.transactionDate),
-          desc(transactions.createdAt),
-        )
-        .limit(8),
-      db
-        .select({
-          id: loans.id,
-          createdAt: loans.createdAt,
-          principal: loans.principalAmount,
-          totalDue: loans.totalDue,
-          dueAt: loans.dueAt,
-          status: loans.status,
-          clientId: clients.id,
-          clientName: clients.fullName,
-        })
-        .from(loans)
-        .innerJoin(clients, eq(loans.clientId, clients.id))
-        .orderBy(desc(loans.createdAt))
-        .limit(8),
-    ]);
+    ),
+    db
+      .select({
+        id: transactions.id,
+        date: transactions.transactionDate,
+        amount: transactions.amount,
+        method: transactions.paymentMethod,
+        loanId: loans.id,
+        clientId: clients.id,
+        clientName: clients.fullName,
+      })
+      .from(transactions)
+      .innerJoin(loans, eq(transactions.loanId, loans.id))
+      .innerJoin(clients, eq(loans.clientId, clients.id))
+      .where(and(eq(transactions.type, "Repayment"), notReversed))
+      .orderBy(desc(transactions.transactionDate), desc(transactions.createdAt))
+      .limit(8),
+    db
+      .select({
+        id: loans.id,
+        createdAt: loans.createdAt,
+        principal: loans.principalAmount,
+        totalDue: loans.totalDue,
+        dueAt: loans.dueAt,
+        status: loans.status,
+        clientId: clients.id,
+        clientName: clients.fullName,
+      })
+      .from(loans)
+      .innerJoin(clients, eq(loans.clientId, clients.id))
+      .orderBy(desc(loans.createdAt))
+      .limit(8),
+    getClientCount(),
+  ]);
 
   return {
     activeCount: open.length,
@@ -185,6 +210,7 @@ export async function getDashboard(today: string) {
     todays,
     recentRepayments,
     recentLoans,
+    clients: clientCounts,
   };
 }
 
