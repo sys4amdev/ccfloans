@@ -300,9 +300,10 @@ export function ApplicationForm() {
 
       {/* ───────── Step 1: About you ───────── */}
       {step === 0 && (
-        <section className="space-y-3 sm:space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <div className="flex flex-col gap-4">
+        <section className="space-y-4">
+          <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
+            {/* Personal Information */}
+            <div className="space-y-4">
               <Field
                 id="fullName"
                 label="Full name"
@@ -330,6 +331,7 @@ export function ApplicationForm() {
                   {...field("phone")}
                 />
               </Field>
+
               <Field id="email" label="Email" error={errors.email?.message}>
                 <Input
                   type="email"
@@ -338,42 +340,6 @@ export function ApplicationForm() {
                   placeholder="you@example.com"
                   className={inputCls}
                   {...field("email")}
-                />
-              </Field>
-              <Field
-                id="occupation"
-                label="Occupation"
-                error={errors.occupation?.message}
-              >
-                <Input
-                  autoComplete="occupation"
-                  placeholder="e.g. Teacher, Business Analyst, Security"
-                  className={inputCls}
-                  {...field("occupation")}
-                />
-              </Field>
-              <Field
-                id="company"
-                label="Company"
-                error={errors.company?.message}
-              >
-                <Input
-                  autoComplete="company"
-                  placeholder="e.g. BSP, Department of Finance"
-                  className={inputCls}
-                  {...field("company")}
-                />
-              </Field>
-              <Field
-                id="location"
-                label="Workplace Location"
-                error={errors.location?.message}
-              >
-                <Input
-                  autoComplete="location"
-                  placeholder="e.g. Brian Bell Vision City"
-                  className={inputCls}
-                  {...field("location")}
                 />
               </Field>
 
@@ -390,7 +356,48 @@ export function ApplicationForm() {
                 />
               </Field>
             </div>
-            <div className="sm:gap-4"></div>
+
+            {/* Employment Information */}
+            <div className="space-y-4">
+              <Field
+                id="occupation"
+                label="Occupation"
+                error={errors.occupation?.message}
+              >
+                <Input
+                  autoComplete="occupation"
+                  placeholder="e.g. Teacher, Business Analyst, Security"
+                  className={inputCls}
+                  {...field("occupation")}
+                />
+              </Field>
+
+              <Field
+                id="company"
+                label="Company"
+                error={errors.company?.message}
+              >
+                <Input
+                  autoComplete="organization"
+                  placeholder="e.g. BSP, Department of Finance"
+                  className={inputCls}
+                  {...field("company")}
+                />
+              </Field>
+
+              <Field
+                id="location"
+                label="Workplace Location"
+                error={errors.location?.message}
+              >
+                <Input
+                  autoComplete="work"
+                  placeholder="e.g. Brian Bell Vision City"
+                  className={inputCls}
+                  {...field("location")}
+                />
+              </Field>
+            </div>
           </div>
         </section>
       )}
@@ -681,7 +688,7 @@ export function ApplicationForm() {
         )}
       </div>
 
-      <p className="text-center text-[11px] text-slate-400 sm:text-xs">
+      <p className="text-start text-sm/snug text-slate-600">
         Your details are handled securely.
       </p>
     </form>
