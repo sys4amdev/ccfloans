@@ -26,6 +26,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { randomUUID } from "node:crypto";
 
 const inputCls =
   "h-12 rounded-none border-slate-200 bg-slate-200 shadow-none focus-visible:ring-orange-500";
@@ -120,6 +121,11 @@ function VerifyStep({
         case "unavailable":
           setMessage(
             "We can't check your details right now. Please try again in a few minutes.",
+          );
+          return;
+        case "forbidden":
+          setMessage(
+            "We couldn't process your request. Please refresh the page and try again.",
           );
           return;
         default:
@@ -557,15 +563,25 @@ export function ExistingClientForm() {
   const [done, setDone] = useState(false);
   const [submissionId, setSubmissionId] = useState<string | null>(null);
 
+  function createSubmissionId() {
+    if (typeof crypto !== undefined && crypto.randomUUID) {
+      return crypto.randomUUID();
+    }
+
+    return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  }
+
   useEffect(() => {
-    const init = () => setSubmissionId(crypto.randomUUID());
+    const init = () => {
+      setSubmissionId(createSubmissionId());
+    };
     init();
   }, []);
 
   function startAnother() {
     setCreds(null);
     setNotice(null);
-    setSubmissionId(crypto.randomUUID());
+    setSubmissionId(createSubmissionId());
     setDone(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }

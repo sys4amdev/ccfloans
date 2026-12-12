@@ -173,7 +173,7 @@ export default function HomePage() {
               What We Stand For
             </p>
 
-            <div className="border p-8 rounded-full bg-accent">
+            <div className="">
               <div className="grid grid-cols-[auto_1fr_auto] items-center gap-3 sm:gap-6">
                 <h2 className="text-4xl font-bold leading-none tracking-tight text-slate-950 sm:text-6xl lg:text-7xl">
                   Your
