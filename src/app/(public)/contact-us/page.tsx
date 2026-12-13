@@ -55,8 +55,8 @@ export default function ContactUsPage() {
             <h1 className="mt-4 font-heading text-4xl font-bold tracking-tight text-slate-900 sm:text-6xl"></h1>
 
             <p className="mt-5 text-base/snug sm:text-xl leading-7 text-slate-900">
-              Have a question about our loans or need assistance? Reach out
-              through any of the channels below. Our team is happy to help.
+              Should you have a question about our loans or need assistance,
+              reach out through any of the channels below. Our team will assist.
             </p>
           </div>
 
@@ -120,14 +120,19 @@ export default function ContactUsPage() {
           </div>
 
           {/* Closing reassurance */}
-          <div className="mt-10 bg-accent px-4 py-6 flex items-start gap-3">
+          <div className="mt-10 bg-accent px-4 py-6 flex  items-start gap-3">
             <div className="mt-0.5 text-emerald-800">
               <MessageCircle className="size-5" />
             </div>
-            <p className="text-sm leading-6 text-slate-500">
-              Not sure which option to choose? Send us a message and we&apos;ll
-              be happy to point you in the right direction.
-            </p>
+            <div>
+              <p className="text-sm leading-6 text-slate-500">
+                Not sure which option to choose?
+              </p>
+              <p className="text-sm leading-6 text-slate-500">
+                Send us a message and we&apos;ll be happy to point you in the
+                right direction.
+              </p>
+            </div>
           </div>
         </section>
       </main>

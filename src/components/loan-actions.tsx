@@ -48,6 +48,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { isValidDate } from "@/lib/calculations";
 
 type ApproveValues = z.infer<typeof approveSchema>;
 type DisbursementValues = z.infer<typeof disbursementSchema>;
@@ -102,19 +103,21 @@ export function ConfirmCheckbox({
 }
 
 // ---------------- Approve ----------------
-
 export function ApproveLoanDialog({
   loanId,
   summary,
+  today,
 }: {
   loanId: string;
   summary: string;
+  today: string;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const defaults: ApproveValues = {
     approvalMethod: "" as ApproveValues["approvalMethod"],
+    approvedOn: today,
     note: "",
     confirmed: false,
   };
@@ -129,6 +132,13 @@ export function ApproveLoanDialog({
     defaultValues: defaults,
     mode: "onTouched",
   });
+
+  const approvedOn = useWatch({
+    control,
+    name: "approvedOn",
+    defaultValue: "",
+  });
+  const backdated = isValidDate(approvedOn) && approvedOn < today;
 
   async function onSubmit(values: ApproveValues) {
     setError(null);
@@ -226,6 +236,27 @@ export function ApproveLoanDialog({
                   )}
                 />
               </Field>
+              <Field
+                id="approvedOn"
+                label="Date approved"
+                error={errors.approvedOn?.message}
+              >
+                <>
+                  <Input
+                    id="approvedOn"
+                    type="date"
+                    max={today}
+                    aria-invalid={!!errors.approvedOn}
+                    {...register("approvedOn")}
+                  />
+                  {backdated && (
+                    <p className="text-xs text-muted-foreground" role="status">
+                      This approval will be recorded as a past date. The system
+                      also records today as the date you entered it.
+                    </p>
+                  )}
+                </>
+              </Field>
             </div>
 
             {/* Additional note */}
@@ -302,12 +333,14 @@ export function DisbursementDialog({
   today,
   businessAccounts,
   clientAccounts,
+  minDate,
 }: {
   loanId: string;
   amountLabel: string;
   today: string;
   businessAccounts: Option[];
   clientAccounts: Option[];
+  minDate?: string;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -536,6 +569,7 @@ export function DisbursementDialog({
                 <Input
                   id="transactionDate"
                   type="date"
+                  min={minDate}
                   max={today}
                   {...register("transactionDate")}
                 />

@@ -51,7 +51,7 @@ const LoanPage = () => {
               href="/new-client"
               className="shrink-0 text-base sm:text-lg font-medium text-orange-600 transition-colors hover:text-orange-700"
             >
-              New customer? Register here
+              New customer? Click to register
               <MoveLeft className="ml-1 inline size-3.5" />
             </Link>
           </div>

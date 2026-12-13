@@ -15,6 +15,7 @@ import {
   carryForwardEligibility,
   compareMoney,
   pngDateOf,
+  approvalTimestamp,
 } from "@/lib/calculations";
 
 describe("calculateLoan", () => {
@@ -264,5 +265,17 @@ describe("pngDateOf", () => {
   it("gives the calendar date in PNG time", () => {
     expect(pngDateOf(new Date("2026-12-02T14:00:00Z"))).toBe("2026-12-03");
     expect(pngDateOf(new Date("2026-12-02T13:59:59Z"))).toBe("2026-12-02");
+  });
+});
+
+describe("approvalTimestamp", () => {
+  const now = new Date("2026-12-10T05:30:00Z");
+  it("today keeps the real time", () => {
+    expect(approvalTimestamp("2026-12-10", "2026-12-10", now)).toBe(now);
+  });
+  it("a past date is noon PNG time on that day", () => {
+    const t = approvalTimestamp("2026-12-03", "2026-12-10", now);
+    expect(t.toISOString()).toBe("2026-12-03T02:00:00.000Z");
+    expect(pngDateOf(t)).toBe("2026-12-03");
   });
 });
