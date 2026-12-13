@@ -198,6 +198,7 @@ export const approveSchema = z.object({
   approvalMethod: z.enum(approvalMethods, {
     error: "Select how the client agreed",
   }),
+  approvedOn: validDate,
   note: z.string().trim().max(500, "Please keep this under 500 characters"),
   confirmed: z.boolean().refine((v) => v === true, "Tick the box to confirm"),
 });

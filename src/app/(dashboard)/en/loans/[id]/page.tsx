@@ -22,6 +22,7 @@ import {
   sumAmounts,
   todayPng,
   reversalCheck,
+  pngDateOf,
 } from "@/lib/calculations";
 import { ReversePaymentDialog } from "@/components/reverse-payment-dialog";
 import { Badge } from "@/components/ui/badge";
@@ -216,7 +217,11 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
 
           <div className="grid w-full grid-cols-1 gap-2 sm:w-auto sm:flex sm:flex-wrap">
             {loan.status === "Draft" && (
-              <ApproveLoanDialog loanId={loan.id} summary={summary} />
+              <ApproveLoanDialog
+                loanId={loan.id}
+                summary={summary}
+                today={today}
+              />
             )}
 
             {loan.status === "Approved" && (
@@ -224,6 +229,9 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
                 loanId={loan.id}
                 amountLabel={formatKina(loan.principalAmount)}
                 today={today}
+                minDate={
+                  loan.approvedAt ? pngDateOf(loan.approvedAt) : undefined
+                }
                 businessAccounts={businessOptions}
                 clientAccounts={clientOptions}
               />
@@ -342,7 +350,7 @@ async function LoanDetail({ params }: { params: Promise<{ id: string }> }) {
                 <Detail label="Agreed by">{loan.approvalMethod}</Detail>
 
                 <Detail label="Approved">
-                  {loan.approvedAt ? formatDateTime(loan.approvedAt) : "—"}
+                  {loan.approvedAt ? formatDate(loan.approvedAt) : "—"}
                 </Detail>
 
                 <Detail label="Terms version">{loan.termsVersion}</Detail>
