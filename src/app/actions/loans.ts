@@ -17,11 +17,14 @@ import {
 import { requireAdmin } from "@/lib/auth";
 import {
   addDays,
+  approvalTimestamp,
   calculateLoan,
   canTransition,
+  pngDateOf,
   TERMS_VERSION,
   todayPng,
 } from "@/lib/calculations";
+import { formatDate } from "@/lib/utils";
 import {
   approveSchema,
   cancelSchema,
@@ -143,6 +146,11 @@ export async function approveLoan(
   if (!id.success || !parsed.success) return BAD_FORM;
   const v = parsed.data;
 
+  const today = todayPng();
+  if (v.approvedOn > today) {
+    return { ok: false, error: "The approval date cannot be in the future." };
+  }
+
   try {
     const result = await db.transaction(
       async (tx): Promise<LoanActionResult> => {
@@ -185,7 +193,7 @@ export async function approveLoan(
             status: "Approved",
             approvalMethod: v.approvalMethod,
             approvalConfirmed: true,
-            approvedAt: new Date(),
+            approvedAt: approvalTimestamp(v.approvedOn, today),
             approvedBy: adminId,
             termsVersion: TERMS_VERSION,
           })
@@ -199,6 +207,9 @@ export async function approveLoan(
             status: "Approved",
             approvalMethod: v.approvalMethod,
             termsVersion: TERMS_VERSION,
+            approvedOn: v.approvedOn,
+            enteredOn: today,
+            backdated: v.approvedOn < today,
           },
           reason: v.note || null,
           performedBy: adminId,
@@ -256,6 +267,13 @@ export async function recordDisbursement(
         }
         if (!canTransition(loan.status, "Active")) {
           return { ok: false, error: "This loan cannot be activated." };
+        }
+
+        if (loan.approvedAt && v.transactionDate < pngDateOf(loan.approvedAt)) {
+          return {
+            ok: false,
+            error: `The payout date cannot be before the loan was approved (${formatDate(pngDateOf(loan.approvedAt))}).`,
+          };
         }
 
         const [existing] = await tx

@@ -108,7 +108,7 @@ export default function HomePage() {
             </h2>
             <p className="mt-8 text-base text-slate-900 sm:mt-12 sm:text-lg  lg:text-xl">
               Proudly serving our community with accessible financial support,
-              straightforward service and a commitment to responsible lending.
+              and a commitment to responsible lending.
             </p>
           </header>
 
@@ -127,15 +127,9 @@ export default function HomePage() {
                 Our commitment.
               </p>
               <h3 className="mb-8 text-4xl font-bold text-slate-950 sm:mb-12  sm:text-6xl">
-                Because family comes first.
+                Family comes first.
               </h3>
               <div className="space-y-4 text-base/normal sm:text-lg lg:text-xl leading-relaxed text-slate-900">
-                <p>
-                  Unexpected expenses can happen to anyone. Whether it&apos;s an
-                  urgent household need or an unforeseen expense, we understand
-                  that sometimes a little financial support can make a
-                  meaningful difference.
-                </p>
                 <p>
                   At Capital Crest Finance, we believe in treating every
                   customer with respect, explaining our loan terms clearly and
@@ -192,7 +186,7 @@ export default function HomePage() {
             </div>
 
             <p className="mt-5 text-base leading-relaxed sm:text-xl text-slate-900">
-              We believe in making financial support simple, transparent and
+              We believe in making financial support simple, transparent, and
               accessible while treating every customer with care and respect.
             </p>
           </div>
@@ -201,9 +195,8 @@ export default function HomePage() {
             {[
               {
                 number: "01 / CARE",
-                title: "People come first.",
-                description:
-                  "We put people and families first, treating everyone with dignity and respect.",
+                title: "People comes first.",
+                description: "We treat everyone with dignity and respect.",
                 icon: HeartHandshake,
                 style: "bg-emerald-800/80 text-white border border-slate-200",
                 muted: "text-slate-50",

@@ -217,3 +217,16 @@ export function reversalCheck(i: {
   }
   return { ok: true };
 }
+
+/**
+ * The time to store for an approval on a given PNG calendar date.
+ * Today keeps the real time. A past date is stored as noon PNG time on that day,
+ * so the date stays the same in every time zone.
+ */
+export function approvalTimestamp(
+  date: string,
+  today: string,
+  now: Date = new Date(),
+): Date {
+  return date === today ? now : new Date(`${date}T12:00:00+10:00`);
+}
