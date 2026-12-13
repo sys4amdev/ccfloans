@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Loader2,
   MoveRight,
+  RefreshCw,
   ShieldCheck,
   UserCheck,
 } from "lucide-react";
@@ -26,7 +27,6 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { randomUUID } from "node:crypto";
 
 const inputCls =
   "h-12 rounded-none border-slate-200 bg-slate-200 shadow-none focus-visible:ring-orange-500";
@@ -67,12 +67,23 @@ function VerifyStep({
     register,
     handleSubmit,
     setError,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm<VerifyClientValues>({
     resolver: zodResolver(verifyClientSchema),
     defaultValues: { accountNumber: "", phone: "" },
     mode: "onTouched",
   });
+
+  function handleRefresh() {
+    reset({
+      accountNumber: "",
+      phone: "",
+    });
+
+    setNotFound(false);
+    setMessage(null);
+  }
 
   async function onSubmit(values: VerifyClientValues) {
     setNotFound(false);
@@ -147,11 +158,11 @@ function VerifyStep({
       )}
 
       <div>
-        <p className="text-base sm:text-xl font-semibold text-slate-800">
-          First, let&apos;s check your details
+        <p className="text-lg sm:text-xl text-slate-900 font-semibold">
+          For existing customers, let&apos;s verify your details.
         </p>
-        <p className="mt-1 text-sm sm:text-lg text-slate-500">
-          Enter the account number and phone number we have on file for you.
+        <p className="mt-1 text-xs sm:text-sm leading-snug text-slate-500">
+          Please enter the account and phone number registered to your account.
         </p>
       </div>
 
@@ -193,6 +204,24 @@ function VerifyStep({
           </AlertDescription>
         </Alert>
       )}
+
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm font-medium text-slate-600">
+          Your account details
+        </p>
+
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={handleRefresh}
+          disabled={isSubmitting}
+          className="gap-2"
+        >
+          <RefreshCw className="size-4" />
+          Refresh
+        </Button>
+      </div>
 
       <div className="space-y-4 rounded-2xl border px-6 py-8">
         <Field
@@ -469,15 +498,13 @@ function RequestStep({
             />
             {differentAccount && (
               <p className="text-xs text-slate-500">
-                For your safety, we will call your registered phone number to
-                confirm before paying into a different account.
+                For your safety, we will WhatsApp or call your registered phone
+                number to confirm before paying into a different account.
               </p>
             )}
           </>
         </Field>
       </div>
-
-      <SecurityNote />
 
       {/* Consent */}
       <div className="space-y-3 border-t border-slate-200 pt-5">
@@ -497,14 +524,14 @@ function RequestStep({
               />
               <Label
                 htmlFor="consent"
-                className="cursor-pointer text-xs font-normal leading-relaxed text-slate-600"
+                className="cursor-pointer text-base font-normal leading-relaxed text-red-800"
               >
                 I authorize CCFLoans to receive and assess the information I
                 have entered. I understand that submitting this form does not
                 guarantee that my loan will be approved, and I am providing this
                 information voluntarily for this purpose. If given loan, I will
-                pay in time and if not, legal action can be taken and I aggree
-                on this.
+                pay in time and if not, legal action can be taken and I agree on
+                this.
               </Label>
             </div>
           )}
@@ -520,7 +547,7 @@ function RequestStep({
         )}
         <Link
           href="/privacy-policy"
-          className="inline-block text-xs font-medium text-slate-600 underline underline-offset-4 transition-colors hover:text-orange-600"
+          className="inline-block text-sm font-medium text-slate-600 underline underline-offset-4 transition-colors hover:text-orange-600"
         >
           Read our privacy notice
         </Link>
@@ -551,6 +578,7 @@ function RequestStep({
           privacy notice.
         </p>
       </div>
+      <SecurityNote />
     </form>
   );
 }

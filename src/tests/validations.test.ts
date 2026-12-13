@@ -231,12 +231,26 @@ describe("loan validation", () => {
 });
 
 describe("approval, disbursement and cancel validation", () => {
-  it("approval needs a method and confirmation", () => {
-    const ok = { approvalMethod: "In person", note: "", confirmed: true };
+  it("approval needs a method, a valid date and confirmation", () => {
+    const ok = {
+      approvalMethod: "In person",
+      approvedOn: "2026-12-01",
+      note: "",
+      confirmed: true,
+    };
     expect(approveSchema.safeParse(ok).success).toBe(true);
     expect(approveSchema.safeParse({ ...ok, approvalMethod: "" }).success).toBe(
       false,
     );
+    expect(approveSchema.safeParse({ ...ok, approvedOn: "" }).success).toBe(
+      false,
+    );
+    expect(
+      approveSchema.safeParse({ ...ok, approvedOn: "2026-02-30" }).success,
+    ).toBe(false);
+    expect(
+      approveSchema.safeParse({ ...ok, approvedOn: "01/12/2026" }).success,
+    ).toBe(false);
     expect(approveSchema.safeParse({ ...ok, confirmed: false }).success).toBe(
       false,
     );
