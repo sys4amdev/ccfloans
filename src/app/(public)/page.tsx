@@ -65,17 +65,20 @@ export default function HomePage() {
               <h1 className="text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
                 Loans that support our Families
               </h1>
+              <p className="text-base sm:text-lg mb-1">
+                Financial support when life doesn&apos;t go according to plan.
+              </p>
             </div>
 
             {/* Right: Description + CTA */}
             <div className="mt-2 flex flex-col items-center gap-6 text-center sm:gap-8 lg:items-start lg:text-left">
-              <p className="text-xl sm:text-2xl mb-2">
-                Financial support when life doesn&apos;t go according to plan
+              <p className="max-w-prose text-base leading-relaxed text-slate-900 lg:text-xl">
+                Life can bring unexpected expenses. When it does, we&apos;re
+                here to help.
               </p>
               <p className="max-w-prose text-base leading-relaxed text-slate-900 lg:text-xl">
-                Clear terms, fair interest rates and a simple online
-                application. We&apos;re here to help you manage life&apos;s
-                unexpected expenses with confidence.
+                We offer accessible financial support with clear loan terms,
+                transparent interest rates and a simple application process.
               </p>
 
               <Button
@@ -136,6 +139,11 @@ export default function HomePage() {
                   providing financial support responsibly. Your trust matters to
                   us, and we&apos;re committed to serving our community with
                   honesty and care.
+                </p>
+                <p className="max-w-prose text-base leading-relaxed text-slate-900 lg:text-xl">
+                  Our goal is to make borrowing straightforward, responsible and
+                  convenient, so you can manage life&apos;s unexpected expenses
+                  with greater confidence.
                 </p>
                 <div className="py-6 sm:py-12">
                   <Button

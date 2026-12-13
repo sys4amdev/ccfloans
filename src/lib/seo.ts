@@ -26,12 +26,21 @@ export function pageMetadata(o: {
       title: o.title,
       description: o.description,
       locale: site.locale.replace("_", "-"),
+      images: [
+        {
+          url: "/opengraph-image.png",
+          width: 1200,
+          height: 630,
+          alt: o.description,
+        },
+      ],
     },
 
     twitter: {
       card: "summary_large_image",
       title: o.title,
       description: o.description,
+      images: ["/opengraph-image.png"],
     },
 
     robots: {
